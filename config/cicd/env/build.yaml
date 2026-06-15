@@ -1,0 +1,4 @@
+maven_version: 3.9.6
+jdk_version: 17.0.17
+base_image: eclipse-temurin:17-jre
+ci_platform: jenkins

@@ -1,0 +1,4 @@
+harbor_url: http://192.168.10.129:8888
+harbor_registry: 192.168.10.129:8888
+harbor_project: agent
+harbor_credentials_id: harbor-creds-id

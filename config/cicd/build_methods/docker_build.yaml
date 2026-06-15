@@ -1,0 +1,3 @@
+build_method: docker
+command: docker build
+dockerfile: Dockerfile

@@ -1,0 +1,63 @@
+id: nginx/config
+route: nginx_config
+title: Nginx 配置生成与审计
+loop: artifact_repair_loop
+
+params:
+  required:
+    - nginx.server_name
+    - nginx.listen_port
+    - nginx.upstream_servers
+    - nginx.config_path
+  optional:
+    - app.project_name
+    - nginx.upstream_name
+    - nginx.location_path
+    - nginx.proxy_read_timeout
+    - nginx.client_max_body_size
+    - nginx.enable_https
+    - nginx.static_root
+    - nginx.access_log_path
+    - nginx.error_log_path
+    - tls.cert_path
+    - tls.key_path
+
+llm_domain:
+  description: 生成、审计或修复 Nginx 站点配置，覆盖静态网站部署、反向代理、负载均衡、HTTPS、安全头、502 排查和配置校验。
+  default_recipe: nginx_reverse_proxy
+  flow:
+    - collect_site_params
+    - optional_static_site_root
+    - render_server_block
+    - render_upstream
+    - configure_proxy_headers
+    - configure_timeout_and_body_size
+    - optional_https
+    - diagnose_502_by_upstream_logs_and_ports
+    - nginx_syntax_check
+    - reload_plan
+    - rollback_plan
+  artifacts:
+    - path: nginx/site.conf
+      purpose: Nginx server/upstream 配置。
+    - path: scripts/nginx-validate.sh
+      purpose: 执行 nginx -t 和配置路径检查。
+    - path: scripts/nginx-reload.sh
+      purpose: 安全 reload Nginx 并保留回滚入口。
+  generation_rules:
+    - 配置必须包含 proxy_set_header Host、X-Real-IP、X-Forwarded-For、X-Forwarded-Proto。
+    - reload 前必须先执行 nginx -t。
+    - HTTPS 配置不得写入私钥内容，只能引用 tls_key_path。
+    - upstream_servers 必须逐项生成 server 指令。
+    - 静态网站部署必须校验 static_root 存在、权限和 index 文件。
+    - 502 排查必须检查 upstream 连通性、Nginx error_log、超时配置和后端服务状态。
+  acceptance_rules:
+    syntax_check:
+      severity: high
+      rule: 必须包含 nginx -t 校验步骤。
+    no_secret_inline:
+      severity: high
+      rule: 不得内联 TLS 私钥或任何 token/password。
+    proxy_headers:
+      severity: medium
+      rule: 反向代理必须保留标准转发头。

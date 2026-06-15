@@ -1,0 +1,347 @@
+id: cicd/pipeline
+route: cicd_pipeline_config
+title: 配置 CI/CD 流水线
+loop: artifact_repair_loop
+
+params:
+  required:
+    - app.project_name
+    - gitlab.url
+    - gitlab.credentials_id
+    - harbor.url
+    - harbor.registry
+    - harbor.project
+    - harbor.credentials_id
+    - k8s.kubeconfig_credentials_id
+    - jenkins.url
+    - app.git_url
+    - app.git_project_path
+    - app.local_source_path
+    - app.branch
+    - app.build_method
+    - app.pom_path
+    - app.image_name
+    - app.image_tag
+    - k8s.namespace
+    - app.service_type
+    - app.container_port
+  optional:
+    - app.deployment_name
+    - app.service_name
+    - app.node_port
+    - app.replicas
+    - app.health_check_path
+    - app.maven_goal
+    - app.dockerfile
+    - app.dockerfile_path
+    - build.maven_version
+    - build.jdk_version
+    - build.base_image
+    - build.ci_platform
+    - k8s.master_ip
+    - k8s.kubeconfig
+
+llm_domain:
+  description: 生成可审计的 CI/CD 流水线产物，默认只生成 dry-run 和人工审核后的 apply 产物。
+  default_recipe: jenkins_maven_harbor_k8s
+  flow:
+    - prepare_context
+    - checkout_source
+    - validate_inputs
+    - run_unit_tests
+    - build_application
+    - validate_image_tag
+    - build_image
+    - push_image_to_harbor
+    - render_k8s_manifests
+    - deploy_dry_run
+    - manual_apply_gate
+    - verify_rollout
+    - rollback_on_failure
+  artifacts:
+    - path: Jenkinsfile
+      purpose: 编排 checkout、测试、构建、镜像推送、dry-run、人工确认、部署验证和回滚。
+    - path: Dockerfile
+      purpose: 定义可重复构建的运行时镜像。
+    - path: k8s/deployment.yaml
+      purpose: 定义 Kubernetes Deployment。
+    - path: k8s/service.yaml
+      purpose: 定义 Kubernetes Service。
+    - path: scripts/validate-image-tag.sh
+      purpose: 在构建和推送镜像前校验镜像 tag。
+    - path: scripts/deploy-dry-run.sh
+      purpose: 执行非变更 dry-run 和 diff。
+    - path: scripts/rollback.sh
+      purpose: 提供回滚和回滚后验证命令。
+    - path: README.md
+      purpose: 说明产物、参数、dry-run/apply 边界、人工确认和回滚步骤。
+  generation_rules:
+    - dry-run 产物不得执行真实变更命令。
+    - Jenkins apply 阶段必须同时要求 APPLY_CHANGES=true 和人工 input 确认。
+    - 镜像引用必须使用 harbor_registry，不能使用 harbor_url。
+    - 不得把任何明文密码、token 或私钥写入产物。
+    - 当前 domain 使用企业级模板填参模式；executor 必须优先按 artifact_templates 填参数，不得自由重写发布架构。
+    - Docker login、docker build、docker push 必须使用 harbor_registry，不得使用 harbor_url。
+    - Kubernetes manifest 允许保留 ${IMAGE_TAG} 作为 Jenkins 运行时变量，但 Jenkins apply 前必须 envsubst 或等价渲染。
+    - dry-run 阶段禁止 docker push 和真实 kubectl apply；真实 apply 只允许在 APPLY_CHANGES=true 且 input 确认后执行。
+    - deployment_name 缺失时使用 project_name；service_name 缺失时使用 project_name + "-svc"；如果用户提供了 service_name，必须原样使用，不能再次追加后缀。
+  template_mode: fill_domain_templates
+  template_params:
+    image_ref: "{{harbor_registry}}/{{harbor_project}}/{{image_name}}:${IMAGE_TAG}"
+    default_deployment_name: deployment_name 或 project_name
+    default_service_name: service_name 或 project_name + "-svc"
+  artifact_templates:
+    Jenkinsfile: |
+      pipeline {
+        agent any
+        tools {
+          jdk 'jdk17'
+        }
+        parameters {
+          booleanParam(name: 'APPLY_CHANGES', defaultValue: false, description: 'Run real push/apply after dry-run and approval')
+          string(name: 'IMAGE_TAG', defaultValue: '', description: 'Optional image tag; empty means yyyyMMdd-HHmmss-GitShortCommit')
+        }
+        environment {
+          GIT_URL = '{{git_url}}'
+          GIT_BRANCH = '{{branch}}'
+          GITLAB_CREDENTIALS_ID = '{{gitlab_credentials_id}}'
+          HARBOR_REGISTRY = '{{harbor_registry}}'
+          HARBOR_PROJECT = '{{harbor_project}}'
+          IMAGE_NAME = '{{image_name}}'
+          NAMESPACE = '{{namespace}}'
+          DEPLOYMENT_NAME = '{{deployment_name}}'
+          SERVICE_NAME = '{{service_name}}'
+          CONTAINER_PORT = '{{container_port}}'
+          KUBECONFIG_CREDENTIALS_ID = '{{kubeconfig_credentials_id}}'
+        }
+        stages {
+          stage('Checkout') {
+            steps {
+              checkout([$class: 'GitSCM', branches: [[name: env.GIT_BRANCH]], userRemoteConfigs: [[url: env.GIT_URL, credentialsId: env.GITLAB_CREDENTIALS_ID]]])
+            }
+          }
+          stage('Prepare Image Tag') {
+            steps {
+              script {
+                if (params.IMAGE_TAG?.trim()) {
+                  env.IMAGE_TAG = params.IMAGE_TAG.trim()
+                } else {
+                  def ts = sh(script: 'date -u +%Y%m%d-%H%M%S', returnStdout: true).trim()
+                  def sha = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim()
+                  env.IMAGE_TAG = "${ts}-${sha}"
+                }
+                env.IMAGE_REF = "${env.HARBOR_REGISTRY}/${env.HARBOR_PROJECT}/${env.IMAGE_NAME}:${env.IMAGE_TAG}"
+              }
+              sh '''
+                set -euo pipefail
+                scripts/validate-image-tag.sh "${IMAGE_TAG}"
+              '''
+            }
+          }
+          stage('Unit Test') {
+            steps {
+              sh '''
+                set -euo pipefail
+                mvn -B -f {{pom_path}} test
+              '''
+            }
+          }
+          stage('Package') {
+            steps {
+              sh '''
+                set -euo pipefail
+                mvn -B -f {{pom_path}} clean package -DskipTests
+              '''
+            }
+          }
+          stage('Docker Build') {
+            steps {
+              sh '''
+                set -euo pipefail
+                docker build -t "${IMAGE_REF}" .
+              '''
+            }
+          }
+          stage('Kubernetes Dry-run') {
+            steps {
+              withCredentials([file(credentialsId: env.KUBECONFIG_CREDENTIALS_ID, variable: 'KUBECONFIG')]) {
+                sh '''
+                  set -euo pipefail
+                  export KUBECONFIG="${KUBECONFIG}"
+                  export IMAGE_REF="${IMAGE_REF}"
+                  scripts/deploy-dry-run.sh
+                '''
+              }
+            }
+          }
+          stage('Approval') {
+            when { expression { return params.APPLY_CHANGES } }
+            steps {
+              input message: "Deploy ${env.IMAGE_REF} to ${env.NAMESPACE}?", ok: 'Deploy'
+            }
+          }
+          stage('Docker Push') {
+            when { expression { return params.APPLY_CHANGES } }
+            steps {
+              withCredentials([usernamePassword(credentialsId: '{{harbor_credentials_id}}', usernameVariable: 'HARBOR_USER', passwordVariable: 'HARBOR_PASSWORD')]) {
+                sh '''
+                  set -euo pipefail
+                  echo "${HARBOR_PASSWORD}" | docker login "${HARBOR_REGISTRY}" -u "${HARBOR_USER}" --password-stdin
+                  docker push "${IMAGE_REF}"
+                  docker logout "${HARBOR_REGISTRY}"
+                '''
+              }
+            }
+          }
+          stage('Deploy') {
+            when { expression { return params.APPLY_CHANGES } }
+            steps {
+              withCredentials([file(credentialsId: env.KUBECONFIG_CREDENTIALS_ID, variable: 'KUBECONFIG')]) {
+                sh '''
+                  set -euo pipefail
+                  export KUBECONFIG="${KUBECONFIG}"
+                  export IMAGE_REF="${IMAGE_REF}"
+                  envsubst < k8s/deployment.yaml | kubectl apply -n "${NAMESPACE}" -f -
+                  kubectl apply -n "${NAMESPACE}" -f k8s/service.yaml
+                  kubectl rollout status deployment/"${DEPLOYMENT_NAME}" -n "${NAMESPACE}" --timeout=300s
+                  scripts/smoke-test.sh
+                '''
+              }
+            }
+          }
+        }
+        post {
+          failure {
+            script {
+              if (params.APPLY_CHANGES) {
+                withCredentials([file(credentialsId: env.KUBECONFIG_CREDENTIALS_ID, variable: 'KUBECONFIG')]) {
+                  sh '''
+                    set -euo pipefail
+                    export KUBECONFIG="${KUBECONFIG}"
+                    scripts/rollback.sh
+                  '''
+                }
+              }
+            }
+          }
+        }
+      }
+    Dockerfile: |
+      FROM eclipse-temurin:17-jre
+      WORKDIR /app
+      COPY target/*.jar app.jar
+      EXPOSE {{container_port}}
+      ENTRYPOINT ["java", "-jar", "app.jar"]
+    k8s/deployment.yaml: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: {{deployment_name}}
+        labels:
+          app: {{project_name}}
+      spec:
+        replicas: {{replicas|2}}
+        selector:
+          matchLabels:
+            app: {{project_name}}
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
+        template:
+          metadata:
+            labels:
+              app: {{project_name}}
+          spec:
+            containers:
+              - name: {{project_name}}
+                image: ${IMAGE_REF}
+                ports:
+                  - containerPort: {{container_port}}
+                readinessProbe:
+                  httpGet:
+                    path: {{health_check_path|/actuator/health}}
+                    port: {{container_port}}
+                  initialDelaySeconds: 30
+                  periodSeconds: 10
+                livenessProbe:
+                  httpGet:
+                    path: {{health_check_path|/actuator/health}}
+                    port: {{container_port}}
+                  initialDelaySeconds: 60
+                  periodSeconds: 20
+                resources:
+                  requests:
+                    cpu: "250m"
+                    memory: "512Mi"
+                  limits:
+                    cpu: "500m"
+                    memory: "1Gi"
+    k8s/service.yaml: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: {{service_name}}
+        labels:
+          app: {{project_name}}
+      spec:
+        type: {{service_type}}
+        selector:
+          app: {{project_name}}
+        ports:
+          - name: http
+            port: {{container_port}}
+            targetPort: {{container_port}}
+    scripts/validate-image-tag.sh: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      IMAGE_TAG="${1:-${IMAGE_TAG:-}}"
+      if [[ -z "${IMAGE_TAG}" || "${IMAGE_TAG}" == "latest" ]]; then
+        echo "invalid IMAGE_TAG: must be non-empty and not latest" >&2
+        exit 1
+      fi
+      if ! [[ "${IMAGE_TAG}" =~ ^[0-9]{8}-[0-9]{6}-[a-f0-9]{7,}$ ]]; then
+        echo "invalid IMAGE_TAG: expected yyyyMMdd-HHmmss-GitShortCommit" >&2
+        exit 1
+      fi
+    scripts/deploy-dry-run.sh: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      : "${KUBECONFIG:?KUBECONFIG is required}"
+      : "${NAMESPACE:?NAMESPACE is required}"
+      : "${IMAGE_REF:?IMAGE_REF is required}"
+      envsubst < k8s/deployment.yaml | kubectl apply --dry-run=server -n "${NAMESPACE}" -f -
+      kubectl apply --dry-run=server -n "${NAMESPACE}" -f k8s/service.yaml
+      envsubst < k8s/deployment.yaml | kubectl diff -n "${NAMESPACE}" -f - || true
+      kubectl diff -n "${NAMESPACE}" -f k8s/service.yaml || true
+    scripts/rollback.sh: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      : "${KUBECONFIG:?KUBECONFIG is required}"
+      : "${NAMESPACE:?NAMESPACE is required}"
+      : "${DEPLOYMENT_NAME:?DEPLOYMENT_NAME is required}"
+      kubectl rollout undo deployment/"${DEPLOYMENT_NAME}" -n "${NAMESPACE}"
+      kubectl rollout status deployment/"${DEPLOYMENT_NAME}" -n "${NAMESPACE}" --timeout=300s
+      scripts/smoke-test.sh
+    scripts/smoke-test.sh: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      : "${SERVICE_NAME:?SERVICE_NAME is required}"
+      : "${NAMESPACE:?NAMESPACE is required}"
+      : "${CONTAINER_PORT:?CONTAINER_PORT is required}"
+      kubectl run smoke-test-"${BUILD_ID:-manual}" --rm -i --restart=Never -n "${NAMESPACE}" --image=curlimages/curl:8.8.0 -- \
+        curl -fsS "http://${SERVICE_NAME}:${CONTAINER_PORT}{{health_check_path|/actuator/health}}"
+  acceptance_rules:
+    dry_run_boundary:
+      severity: high
+      rule: dry-run 路径只能使用 kubectl apply --dry-run=server、kubectl diff 或等价非变更命令。
+    image_tag_validation:
+      severity: high
+      rule: Jenkinsfile 或脚本必须在 docker build/push 前校验 image_tag。
+    manual_apply_gate:
+      severity: high
+      rule: 真实 apply 必须有显式参数门禁和人工确认。
+    rollback:
+      severity: high
+      rule: 必须包含回滚命令和回滚后验证。

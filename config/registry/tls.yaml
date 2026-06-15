@@ -1,0 +1,72 @@
+tls.common_name:
+  short_name: tls_common_name
+  description: TLS 证书 Common Name。
+  question: 证书 Common Name 是什么？
+  example: api.example.com
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [cert_common_name]
+
+tls.san_domains:
+  short_name: tls_san_domains
+  description: TLS 证书 SAN 域名列表。
+  question: 证书 SAN 域名列表是什么？
+  example: api.example.com,www.example.com
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [san_domains]
+
+tls.cert_path:
+  short_name: tls_cert_path
+  description: TLS 证书文件路径。
+  question: 证书文件路径是什么？
+  example: /etc/nginx/tls/tls.crt
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [cert_path, ssl_certificate]
+
+tls.key_path:
+  short_name: tls_key_path
+  description: TLS 私钥文件路径。
+  question: 私钥文件路径是什么？
+  example: /etc/nginx/tls/tls.key
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: true
+  secret_mode: path_ref
+  aliases: [key_path, ssl_certificate_key]
+
+tls.issuer:
+  short_name: tls_issuer
+  description: 证书签发方或签发方式。
+  question: 证书签发方或签发方式是什么？
+  example: letsencrypt
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [cert_issuer]
+
+tls.renew_days_before_expiry:
+  short_name: tls_renew_days_before_expiry
+  description: 证书到期前多少天触发续期。
+  question: 证书到期前多少天续期？
+  example: 30
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [renew_days_before_expiry]

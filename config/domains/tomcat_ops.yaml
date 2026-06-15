@@ -1,0 +1,48 @@
+id: middleware/tomcat_ops
+route: tomcat_ops
+title: Tomcat 服务与 War 包部署
+loop: artifact_repair_loop
+
+params:
+  required:
+    - tomcat.home
+    - tomcat.service_name
+    - app.war_path
+  optional:
+    - app.project_name
+    - tomcat.webapps_dir
+    - tomcat.context_path
+    - tomcat.port
+    - app.health_check_url
+    - linux.host
+    - linux.ssh_credentials_id
+
+llm_domain:
+  description: 生成 Tomcat 服务部署、War 包发布、启动停止、日志检查、健康检查和失败回滚方案。
+  default_recipe: tomcat_war_release
+  flow:
+    - validate_war_file
+    - inspect_tomcat_status
+    - backup_existing_war_and_context
+    - stop_tomcat
+    - deploy_war
+    - start_tomcat
+    - inspect_logs_and_health
+    - rollback_on_failure
+  artifacts:
+    - path: scripts/tomcat-deploy-war.sh
+      purpose: Tomcat War 包部署脚本。
+    - path: scripts/tomcat-rollback.sh
+      purpose: Tomcat War 包回滚脚本。
+  generation_rules:
+    - 停止 Tomcat 前必须确认当前服务状态。
+    - 替换 War 前必须备份旧 War 和展开目录。
+    - 启动后必须检查端口、日志和健康检查 URL。
+    - 失败时必须恢复旧 War 并重启 Tomcat。
+  acceptance_rules:
+    backup:
+      severity: high
+      rule: 覆盖 War 前必须备份。
+    health:
+      severity: high
+      rule: 发布后必须检查 Tomcat 状态和健康 URL。

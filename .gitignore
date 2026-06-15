@@ -1,0 +1,27 @@
+# Python/runtime caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local IDE files
+.idea/
+.vscode/
+
+# Runtime-generated data
+runtime/
+output/
+
+# Local secrets and environment files
+.env
+.env.*
+*.pem
+*.key
+*.kubeconfig
+
+# Broken Windows worktree pointer kept only as a local backup
+.git.windows-worktree.bak
+
+# AI tool local state
+.codex/
+.codex.bak.*/
+.agents/

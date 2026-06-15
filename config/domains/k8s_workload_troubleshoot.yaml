@@ -1,0 +1,59 @@
+id: k8s/workload_troubleshoot
+route: k8s_workload_troubleshoot
+title: Kubernetes 工作负载排障
+loop: artifact_repair_loop
+
+params:
+  required:
+    - k8s.namespace
+    - k8s.workload_name
+  optional:
+    - k8s.context
+    - k8s.kubeconfig_credentials_id
+    - k8s.failure_type
+    - k8s.workload_kind
+    - k8s.pod_name
+    - k8s.container_name
+    - k8s.label_selector
+    - k8s.pvc_name
+    - k8s.image_pull_secret
+    - app.health_check_path
+
+llm_domain:
+  description: 生成 Kubernetes Pod 异常、镜像拉取失败、CrashLoopBackOff、Pending、OOMKilled、Service 无 endpoints、PVC 挂载异常等排障步骤和诊断脚本。
+  default_recipe: k8s_workload_diagnosis
+  flow:
+    - inspect_workload
+    - inspect_pods
+    - inspect_events
+    - inspect_logs
+    - inspect_image_pull_and_secrets
+    - inspect_crashloop_and_restart_count
+    - inspect_pending_scheduling
+    - inspect_oom_and_resource_limits
+    - inspect_service_endpoints
+    - inspect_pvc_and_volume_mounts
+    - inspect_resource_limits
+    - propose_safe_fix
+  artifacts:
+    - path: scripts/k8s-diagnose.sh
+      purpose: kubectl 诊断脚本，采集 workload、pod、event、log、endpoint。
+    - path: reports/k8s-diagnosis-checklist.md
+      purpose: 排障检查清单。
+  generation_rules:
+    - 默认只读诊断，不执行 delete/apply/rollout restart。
+    - kubectl 命令必须显式传入 namespace。
+    - 涉及 kubeconfig 时只能引用 credentialsId 或 KUBECONFIG 环境变量。
+    - 镜像拉取失败必须检查 image、imagePullSecrets、Secret 类型和 registry 连通性。
+    - CrashLoopBackOff 必须检查上一轮日志、启动命令、探针和环境变量引用。
+    - Pending 必须检查调度事件、资源请求、nodeSelector、taints/tolerations 和 PVC。
+    - OOMKilled 必须检查 limits/requests、最近日志和内存指标。
+    - Service 无 endpoints 必须检查 selector、Pod labels、readinessProbe 和 EndpointSlice。
+    - PVC 异常必须检查 PVC/PV 状态、StorageClass、events 和 volumeMount。
+  acceptance_rules:
+    readonly:
+      severity: high
+      rule: 诊断脚本不得执行破坏性命令。
+    namespace:
+      severity: high
+      rule: 所有 kubectl 命令必须使用 namespace。

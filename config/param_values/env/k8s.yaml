@@ -1,0 +1,4 @@
+params:
+  k8s.master_ip: 192.168.10.102
+  k8s.kubeconfig: ~/.kube/config
+  k8s.kubeconfig_credentials_id: kubeconfig-default

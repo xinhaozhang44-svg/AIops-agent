@@ -1,0 +1,6 @@
+params:
+  build.maven_version: 3.9.6
+  build.jdk_version: 17.0.17
+  build.base_image: eclipse-temurin:17-jre
+  build.ci_platform: jenkins
+

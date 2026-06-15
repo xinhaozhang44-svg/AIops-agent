@@ -1,0 +1,38 @@
+gitlab.url:
+  short_name: gitlab_url
+  description: GitLab 服务地址。
+  question: GitLab 服务地址是什么？
+  example: http://192.168.10.102:80
+  type: url
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [gitlab_host, git_server_url]
+
+gitlab.token:
+  short_name: token
+  description: GitLab API token。当前仅用于兼容旧环境画像，正常产物不应使用明文 token。
+  question: GitLab API token 是什么？建议后续改为凭据引用。
+  example: glpat-***
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: true
+  secret_mode: plaintext_legacy
+  aliases: [gitlab_token]
+
+gitlab.credentials_id:
+  short_name: gitlab_credentials_id
+  description: Jenkins 中用于访问 GitLab 的凭据 ID。
+  question: Jenkins 里用于访问 GitLab 的 credentialsId 是什么？
+  example: gitlab-token-id
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [git_credentials_id]
+

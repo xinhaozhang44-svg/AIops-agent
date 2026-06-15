@@ -1,0 +1,23 @@
+project_id: xzs
+display_name: xzs
+aliases:
+  - xzs
+params:
+  app.project_name: xzs
+  app.git_url: http://192.168.10.102/root/xzs.git
+  app.git_project_path: root/xzs
+  app.local_source_path: /root/CI-CD/test/xzs/xzs-mysql-master/source/xzs
+  app.branch: main
+  app.pom_path: xzs-mysql-master/source/xzs/pom.xml
+  app.build_method: maven
+  app.maven_goal: package
+  app.dockerfile: config/cicd/templates/xzs.Dockerfile
+  app.dockerfile_path: config/cicd/templates/xzs.Dockerfile
+  app.image_name: xzs
+  app.container_port: 8080
+  app.service_type: ClusterIP
+  app.node_port: 30080
+  app.replicas: 2
+  app.health_check_path: /
+  k8s.namespace: default
+

@@ -1,0 +1,6 @@
+params:
+  harbor.url: http://192.168.10.129:8888
+  harbor.registry: 192.168.10.129:8888
+  harbor.project: agent
+  harbor.username: admin
+  harbor.password: qaz123456

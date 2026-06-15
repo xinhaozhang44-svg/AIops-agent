@@ -1,0 +1,96 @@
+redis.host:
+  short_name: redis_host
+  description: Redis 主机地址。
+  question: Redis 主机地址是什么？
+  example: redis-prod.example.com
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_primary_host]
+
+redis.port:
+  short_name: redis_port
+  description: Redis 端口。
+  question: Redis 端口是多少？
+  example: 6379
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_service_port]
+
+redis.credentials_id:
+  short_name: redis_credentials_id
+  description: Redis 访问凭据 ID。
+  question: Redis credentialsId 是什么？
+  example: redis-payment-prod
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [redis_secret_id]
+
+redis.mode:
+  short_name: redis_mode
+  description: Redis 部署模式。
+  question: Redis 部署模式是什么？
+  example: standalone
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_topology]
+
+redis.max_memory:
+  short_name: redis_max_memory
+  description: Redis maxmemory 配置。
+  question: Redis maxmemory 设置多少？
+  example: 2gb
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_memory_limit]
+
+redis.eviction_policy:
+  short_name: redis_eviction_policy
+  description: Redis maxmemory-policy。
+  question: Redis 淘汰策略是什么？
+  example: allkeys-lru
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_policy]
+
+redis.sentinel_hosts:
+  short_name: redis_sentinel_hosts
+  description: Redis Sentinel 节点地址列表。
+  question: Redis Sentinel 节点列表是什么？
+  example: redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_sentinels]
+
+redis.master_name:
+  short_name: redis_master_name
+  description: Redis Sentinel 监控的 master 名称。
+  question: Redis master 名称是什么？
+  example: mymaster
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [redis_sentinel_master]

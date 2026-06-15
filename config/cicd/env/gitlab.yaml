@@ -1,0 +1,3 @@
+gitlab_url: http://192.168.10.102:80
+token: example-gitlab-token-not-real
+branch: main

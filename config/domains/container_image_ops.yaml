@@ -1,0 +1,47 @@
+id: container/image_ops
+route: container_image_ops
+title: Docker 镜像构建、打标签与推送
+loop: artifact_repair_loop
+
+params:
+  required:
+    - app.image_name
+    - app.image_tag
+    - harbor.registry
+    - harbor.project
+    - docker.context_path
+  optional:
+    - app.project_name
+    - app.dockerfile_path
+    - harbor.credentials_id
+    - build.base_image
+    - app.health_check_path
+
+llm_domain:
+  description: 生成 Docker 镜像 build、tag 校验、Harbor 登录、push、镜像清理和审计方案。
+  default_recipe: docker_harbor_image_pipeline
+  flow:
+    - validate_image_tag
+    - validate_dockerfile
+    - build_image
+    - scan_or_inspect_image
+    - login_harbor_by_credentials
+    - push_image
+    - logout_and_cleanup
+  artifacts:
+    - path: scripts/docker-build-push.sh
+      purpose: 构建、打标签、推送 Harbor 的脚本。
+    - path: scripts/validate-image-tag.sh
+      purpose: 镜像 tag 规则校验脚本。
+  generation_rules:
+    - 禁止使用 latest 作为镜像 tag。
+    - Harbor 地址必须使用 harbor.registry，不得使用带协议的 harbor.url 作为 docker push registry。
+    - Harbor 密码不得硬编码，必须通过 harbor.credentials_id 或环境变量注入。
+    - push 前必须完成 tag 校验和本地镜像存在性检查。
+  acceptance_rules:
+    no_latest:
+      severity: high
+      rule: 镜像 tag 不得为 latest。
+    credential_safe:
+      severity: high
+      rule: 不得内联 Harbor 密码或 token。

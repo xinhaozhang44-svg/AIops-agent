@@ -1,0 +1,52 @@
+id: java17-maven-k8s
+version: 1
+description: Java 17 Maven service CICD release package for Docker, Harbor, Jenkins, and Kubernetes.
+defaults:
+  branch: main
+  build_method: maven
+  jdk_tool_name: jdk-17
+  maven_tool_name: maven-3.9.6
+  jdk_version: "17"
+  maven_version: "3.9.6"
+  base_image: eclipse-temurin:17-jre
+  service_type: ClusterIP
+  replicas: 2
+  cpu_request: 200m
+  memory_request: 256Mi
+  cpu_limit: 500m
+  memory_limit: 512Mi
+  health_check_path: /actuator/health
+  metrics_path: /actuator/prometheus
+  local_port: 18080
+required_params:
+  - project_name
+  - git_url
+  - branch
+  - pom_path
+  - harbor_registry
+  - harbor_project
+  - image_name
+  - image_tag
+  - namespace
+  - container_port
+  - health_check_path
+  - metrics_path
+  - gitlab_credentials_id
+  - harbor_credentials_id
+outputs:
+  - Jenkinsfile
+  - Dockerfile
+  - deployment.yaml
+  - service.yaml
+  - deploy.sh
+  - rollback.sh
+  - validate_image_tag.sh
+  - smoke_test_and_rollout_status.sh
+  - README.md
+quality_gates:
+  - shell_syntax
+  - yaml_parse
+  - no_secret_literal
+  - no_manifest_namespace
+  - harbor_registry_no_scheme
+  - jenkins_dual_apply_gate

@@ -1,0 +1,59 @@
+network.target_host:
+  short_name: network_target_host
+  description: 网络诊断目标主机。
+  question: 网络诊断目标主机是什么？
+  example: api.example.com
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [network_host]
+
+network.target_port:
+  short_name: network_target_port
+  description: 网络诊断目标端口。
+  question: 网络诊断目标端口是多少？
+  example: 443
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [network_port]
+
+network.protocol:
+  short_name: network_protocol
+  description: 网络协议。
+  question: 网络协议是什么？
+  example: tcp
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [net_protocol]
+
+network.dns_server:
+  short_name: network_dns_server
+  description: DNS 服务器地址。
+  question: DNS 服务器地址是什么？
+  example: 10.0.0.2
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [dns_server]
+
+network.source_host:
+  short_name: network_source_host
+  description: 网络诊断源主机。
+  question: 从哪台源主机发起诊断？
+  example: app-01.example.com
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [network_source]

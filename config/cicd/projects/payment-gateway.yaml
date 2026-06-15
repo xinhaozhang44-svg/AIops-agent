@@ -1,0 +1,17 @@
+project_name: payment-gateway
+git_url: http://192.168.10.102/root/payment-gateway.git
+branch: main
+pom_path: pom.xml
+build_method: maven
+image_name: payment-gateway
+image_tag: git-${GIT_COMMIT_SHORT}
+namespace: default
+container_port: 8080
+service_type: ClusterIP
+replicas: 2
+health_check_path: /actuator/health
+metrics_path: /actuator/prometheus
+cpu_request: 200m
+memory_request: 256Mi
+cpu_limit: 500m
+memory_limit: 512Mi

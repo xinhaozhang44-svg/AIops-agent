@@ -1,0 +1,4 @@
+build_method: maven
+command: mvn -B -DskipTests package
+artifact_pattern: target/*.jar
+dockerfile: Dockerfile

@@ -1,0 +1,16 @@
+project_name: xzs
+git_url: http://192.168.10.102/root/xzs.git
+git_project_path: root/xzs
+local_source_path: /root/CI-CD/test/xzs/xzs-mysql-master/source/xzs
+branch: main
+pom_path: xzs-mysql-master/source/xzs/pom.xml
+build_method: maven
+maven_goal: package
+dockerfile: config/cicd/templates/xzs.Dockerfile
+dockerfile_path: config/cicd/templates/xzs.Dockerfile
+image_name: xzs
+container_port: 8080
+service_type: ClusterIP
+node_port: 30080
+replicas: 2
+health_check_path: /

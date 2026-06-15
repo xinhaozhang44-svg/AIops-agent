@@ -1,0 +1,359 @@
+k8s.master_ip:
+  short_name: k8s_master_ip
+  description: Kubernetes master 节点地址。
+  question: Kubernetes master 节点地址是什么？
+  example: 192.168.10.102
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases:
+  - kubernetes_master_ip
+k8s.namespace:
+  short_name: namespace
+  description: Kubernetes 部署 namespace。
+  question: 应用部署到哪个 Kubernetes namespace？
+  example: default
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - k8s_namespace
+k8s.kubeconfig:
+  short_name: kubeconfig
+  description: kubeconfig 文件路径。
+  question: kubeconfig 文件路径是什么？
+  example: ~/.kube/config
+  type: path
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: true
+  secret_mode: path_ref
+  aliases: []
+k8s.kubeconfig_credentials_id:
+  short_name: kubeconfig_credentials_id
+  description: Jenkins 中用于注入 kubeconfig 文件的凭据 ID。
+  question: Jenkins 里用于访问 Kubernetes 集群的 kubeconfig credentialsId 是什么？
+  example: kubeconfig-finance-prod
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: true
+  secret_mode: ref_only
+  aliases:
+  - kubeconfig_credential_id
+  - k8s_credentials_id
+k8s.context:
+  short_name: k8s_context
+  description: Kubernetes context 名称。
+  question: Kubernetes context 是什么？
+  example: prod-finance
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases:
+  - kubernetes_context
+k8s.workload_kind:
+  short_name: k8s_workload_kind
+  description: Kubernetes 工作负载类型。
+  question: 工作负载类型是什么？
+  example: Deployment
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - workload_kind
+k8s.workload_name:
+  short_name: k8s_workload_name
+  description: Kubernetes 工作负载名称。
+  question: 工作负载名称是什么？
+  example: payment-service
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - workload_name
+k8s.pod_name:
+  short_name: k8s_pod_name
+  description: Kubernetes Pod 名称。
+  question: Pod 名称是什么？
+  example: payment-service-7c8d9f8c9b-x2abc
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: false
+  aliases:
+  - pod_name
+k8s.container_name:
+  short_name: k8s_container_name
+  description: Kubernetes 容器名称。
+  question: 容器名称是什么？
+  example: payment-service
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - container_name
+k8s.label_selector:
+  short_name: k8s_label_selector
+  description: Kubernetes label selector。
+  question: label selector 是什么？
+  example: app=payment-service
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - k8s_selector
+k8s.manifest_path:
+  short_name: k8s_manifest_path
+  description: Kubernetes manifest 文件或目录路径。
+  question: Kubernetes manifest 路径是什么？
+  example: k8s/
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - manifest_path
+k8s.rollout_timeout:
+  short_name: k8s_rollout_timeout
+  description: rollout status 超时时间。
+  question: rollout 超时时间是多少？
+  example: 300s
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - rollout_timeout
+k8s.failure_type:
+  short_name: k8s_failure_type
+  description: Kubernetes 故障类型。
+  question: Kubernetes 故障类型是什么？
+  example: CrashLoopBackOff
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: false
+  aliases:
+  - k8s_issue_type
+k8s.ingress_host:
+  short_name: k8s_ingress_host
+  description: Kubernetes Ingress 域名。
+  question: Ingress 域名是什么？
+  example: payment.example.com
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - k8s_ingress_domain
+k8s.ingress_class:
+  short_name: k8s_ingress_class
+  description: Kubernetes IngressClass 名称。
+  question: IngressClass 是什么？
+  example: nginx
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases:
+  - ingress_class_name
+k8s.ingress_path:
+  short_name: k8s_ingress_path
+  description: Kubernetes Ingress 路径。
+  question: Ingress 路径是什么？
+  example: /
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - k8s_ingress_path
+k8s.pvc_name:
+  short_name: k8s_pvc_name
+  description: Kubernetes PVC 名称。
+  question: PVC 名称是什么？
+  example: payment-data
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - pvc_name
+k8s.desired_replicas:
+  short_name: k8s_desired_replicas
+  description: 扩容或缩容后的目标副本数。
+  question: 目标副本数是多少？
+  example: 4
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - target_replicas
+k8s.image_pull_secret:
+  short_name: k8s_image_pull_secret
+  description: Kubernetes 镜像拉取 Secret 名称。
+  question: 镜像拉取 Secret 是什么？
+  example: harbor-robot-secret
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: true
+  secret_mode: ref_only
+  aliases:
+  - image_pull_secret_name
+k8s.cpu_request:
+  short_name: k8s_cpu_request
+  description: Kubernetes 容器 CPU request。
+  question: 容器 CPU request 是多少？
+  example: 250m
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - cpu_request
+  - container_cpu_request
+k8s.cpu_limit:
+  short_name: k8s_cpu_limit
+  description: Kubernetes 容器 CPU limit。
+  question: 容器 CPU limit 是多少？
+  example: 500m
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - cpu_limit
+  - container_cpu_limit
+k8s.memory_request:
+  short_name: k8s_memory_request
+  description: Kubernetes 容器内存 request。
+  question: 容器内存 request 是多少？
+  example: 256Mi
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - memory_request
+  - container_memory_request
+k8s.memory_limit:
+  short_name: k8s_memory_limit
+  description: Kubernetes 容器内存 limit。
+  question: 容器内存 limit 是多少？
+  example: 512Mi
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - memory_limit
+  - container_memory_limit
+k8s.liveness_probe_path:
+  short_name: liveness_probe_path
+  description: Kubernetes livenessProbe HTTP path。
+  question: 存活探针 HTTP path 是什么？
+  example: /actuator/health/liveness
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - k8s_liveness_probe_path
+  - liveness_path
+k8s.readiness_probe_path:
+  short_name: readiness_probe_path
+  description: Kubernetes readinessProbe HTTP path。
+  question: 就绪探针 HTTP path 是什么？
+  example: /actuator/health/readiness
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - k8s_readiness_probe_path
+  - readiness_path
+k8s.probe_initial_delay_seconds:
+  short_name: probe_initial_delay_seconds
+  description: Kubernetes 探针 initialDelaySeconds。
+  question: 探针 initialDelaySeconds 是多少？
+  example: '30'
+  type: integer
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - probe_initial_delay
+k8s.probe_period_seconds:
+  short_name: probe_period_seconds
+  description: Kubernetes 探针 periodSeconds。
+  question: 探针 periodSeconds 是多少？
+  example: '10'
+  type: integer
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases:
+  - probe_period
+k8s.verify_node_ip:
+  short_name: k8s_verify_node_ip
+  description: NodePort 验证时使用的显式 Node IP；未提供时应从 Kubernetes Node 地址解析，禁止 fallback 到
+    127.0.0.1。
+  question: NodePort 验证使用哪个 Node IP？
+  example: 192.168.10.21
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: route_env
+  sensitive: false
+  aliases:
+  - verify_node_ip
+  - node_ip
+k8s.apply_changes:
+  short_name: apply_changes
+  description: 是否执行真实 Kubernetes 变更的运行时开关，默认应为 false。
+  question: 是否执行真实变更？
+  example: 'false'
+  type: boolean
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: false
+  aliases:
+  - APPLY_CHANGES

@@ -1,0 +1,46 @@
+{
+  "example": "k8s-nodeport-lifecycle",
+  "domain": "k8s/lifecycle_ops",
+  "workload_size": "large",
+  "status": "passed",
+  "user_request_summary": "Generate a Kubernetes NodePort lifecycle release package for a demo service.",
+  "generated_artifacts": [
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "scripts/k8s-lifecycle.sh"
+  ],
+  "resolved_params": {
+    "namespace": "hanshuaishuai",
+    "workload_name": "hanshuaishuai-dp",
+    "service_name": "hanshuaishuai-dp-svc",
+    "image": "192.168.10.129:8888/agent/hanshuaishuai-dp:1.0",
+    "replicas": 3,
+    "container_port": 30080,
+    "service_type": "NodePort",
+    "node_port": 30080,
+    "liveness_probe_path": "/metric",
+    "readiness_probe_path": "/metric2"
+  },
+  "pipeline_stages": [
+    "load_domain_context",
+    "load_domain_flow",
+    "resolve_params",
+    "plan_executable_steps",
+    "route_execution",
+    "generate_artifacts",
+    "judge",
+    "critic"
+  ],
+  "safety_controls": [
+    "kubectl apply --dry-run=server before any change",
+    "kubectl diff before apply",
+    "APPLY_CHANGES=true gate",
+    "manual confirmation before kubectl apply",
+    "rollout status check",
+    "rollback option on failed rollout"
+  ],
+  "notes": [
+    "This file is a curated summary, not a raw runtime checkpoint.",
+    "Raw runtime/ and output/ directories are intentionally ignored by Git."
+  ]
+}

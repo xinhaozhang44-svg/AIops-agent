@@ -1,0 +1,42 @@
+id: log/management
+route: log_management
+title: 日志采集、分析与轮转
+loop: artifact_repair_loop
+
+params:
+  required:
+    - log.source_paths
+  optional:
+    - app.project_name
+    - log.retention_days
+    - log.rotate_frequency
+    - log.output_path
+    - log.alert_keywords
+    - linux.host
+
+llm_domain:
+  description: 生成日志采集、关键字分析、归档、轮转和清理策略。
+  default_recipe: log_collect_rotate
+  flow:
+    - collect_log_sources
+    - scan_error_keywords
+    - archive_logs
+    - configure_rotation
+    - cleanup_by_retention
+    - generate_report
+  artifacts:
+    - path: scripts/log-diagnose.sh
+      purpose: 日志关键字扫描和摘要报告。
+    - path: scripts/log-rotate.conf
+      purpose: logrotate 配置。
+  generation_rules:
+    - 删除日志必须基于 retention_days，且默认 dry-run。
+    - 输出报告不得泄露 token/password。
+    - logrotate 配置必须包含 rotate 或 maxage 策略。
+  acceptance_rules:
+    retention_safe:
+      severity: high
+      rule: 清理脚本默认不得直接删除，必须支持 dry-run。
+    redact:
+      severity: medium
+      rule: 报告应避免输出敏感字段。

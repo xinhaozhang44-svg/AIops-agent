@@ -1,0 +1,13 @@
+jenkins_url: http://192.168.10.129:8080
+user: admin
+token: example-jenkins-token-not-real
+gitlab_credentials_id: gitlab-token-id
+harbor_credentials_id: harbor-creds-id
+
+credentials:
+  gitlab: 
+    id: gitlab-token-id
+    type: username_password
+  harbor: 
+    id: harbor-creds-id
+    type: username_password

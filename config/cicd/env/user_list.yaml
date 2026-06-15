@@ -1,0 +1,62 @@
+version: v1
+params:
+  git_url:
+    description: GitLab 源码仓库地址
+    missing_reason: 历史记录中包含了刚好对应本项目的 payment-gateway Git 地址，复用以拉取项目源代码
+    value: http://192.168.10.102/root/payment-gateway.git
+    domain: cicd/pipeline
+    project_name: payment-gateway
+  pom_path:
+    description: Maven pom.xml 路径
+    missing_reason: 历史记录中存在 Maven 项目的通用配置，复用以在构建阶段定位 POM 文件
+    value: pom.xml
+    domain: cicd/pipeline
+    project_name: payment-gateway
+  container_port:
+    description: 容器监听端口
+    missing_reason: K8s Service 将流量路由到该端口，并进行探针检查
+    value: 8080
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  image_name:
+    description: Docker 镜像名称
+    missing_reason: 当前项目发布需要构建并推送同名应用镜像
+    value: payment-gateway
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  health_check_path:
+    description: 应用健康检查 HTTP 路径
+    missing_reason: Kubernetes liveness/readiness 探针需要健康检查路径
+    value: /actuator/health
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  metrics_path:
+    description: Prometheus 指标 HTTP 路径
+    missing_reason: 发布产物需要配置 Prometheus 抓取注解和发布后指标验证步骤
+    value: /actuator/prometheus
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  cpu_request:
+    description: Pod CPU request
+    missing_reason: 生产级 Deployment 需要资源 request 以支持稳定调度
+    value: 200m
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  memory_request:
+    description: Pod memory request
+    missing_reason: 生产级 Deployment 需要资源 request 以支持稳定调度
+    value: 256Mi
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  cpu_limit:
+    description: Pod CPU limit
+    missing_reason: 生产级 Deployment 需要资源 limit 防止单 Pod 过度占用资源
+    value: 500m
+    project_name: payment-gateway
+    domain: cicd/pipeline
+  memory_limit:
+    description: Pod memory limit
+    missing_reason: 生产级 Deployment 需要资源 limit 防止单 Pod 过度占用资源
+    value: 512Mi
+    project_name: payment-gateway
+    domain: cicd/pipeline

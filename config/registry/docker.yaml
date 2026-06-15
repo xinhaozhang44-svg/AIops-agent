@@ -1,0 +1,60 @@
+docker.context_path:
+  short_name: docker_context_path
+  description: Docker build context 路径。
+  question: Docker build context 路径是什么？
+  example: .
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [image_build_context]
+
+docker.compose_file:
+  short_name: docker_compose_file
+  description: Docker Compose 文件路径。
+  question: Docker Compose 文件路径是什么？
+  example: docker-compose.yml
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [compose_file_path]
+
+docker.compose_project_name:
+  short_name: docker_compose_project_name
+  description: Docker Compose project 名称。
+  question: Docker Compose project 名称是什么？
+  example: payment-stack
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [compose_project]
+
+docker.compose_env_file:
+  short_name: docker_compose_env_file
+  description: Docker Compose env 文件路径。
+  question: Docker Compose env 文件路径是什么？
+  example: .env.prod
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: true
+  secret_mode: path_ref
+  aliases: [compose_env_file]
+
+docker.network_name:
+  short_name: docker_network_name
+  description: Docker 网络名称。
+  question: Docker 网络名称是什么？
+  example: payment-net
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [compose_network]

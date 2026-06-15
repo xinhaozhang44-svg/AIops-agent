@@ -1,0 +1,4 @@
+build_method: fastapi
+command: pip install -r requirements.txt
+dockerfile: Dockerfile
+runtime: uvicorn

@@ -1,0 +1,140 @@
+id: cicd/observability
+route: cicd
+description: Kubernetes observability stack generation for Prometheus, Grafana, metrics exporters, and service discovery.
+
+aliases:
+  - prometheus
+  - 普罗米修斯
+  - grafana
+  - 监控
+  - metrics
+  - exporter
+  - node exporter
+  - kube-state-metrics
+  - servicemonitor
+  - podmonitor
+  - pod
+  - node
+  - 网络
+
+default_policy:
+  execution_strategy: script_generate_recipe
+  execution_safety: dry_run_artifacts_only
+  credential_policy: never_inline_secrets
+  deployment_policy: require_explicit_apply
+
+default_params:
+  cluster_name: generic-cluster
+  prometheus_namespace: monitoring
+  scrape_interval: 15s
+  metrics_retention_time: 15d
+  network_plugin: generic
+
+param_contract:
+  persistable_allowlist:
+    - cluster_name
+    - prometheus_namespace
+    - scrape_interval
+    - metrics_retention_time
+    - network_plugin
+    - namespace
+
+operations:
+  observability_stack_generate:
+    label: Generate Kubernetes Prometheus and Grafana observability stack artifacts.
+  prometheus_config_generate:
+    label: Generate Prometheus scrape and Kubernetes service discovery configuration.
+  grafana_config_generate:
+    label: Generate Grafana datasource and dashboard provisioning configuration.
+
+capability_map:
+  prometheus:
+    label: Prometheus
+    capabilities:
+      kubernetes_sd:
+        label: Kubernetes API service discovery for pods, nodes, services, endpoints, and ingresses
+        params: [cluster_name, prometheus_namespace, scrape_interval]
+        artifacts: [prometheus-config.yaml]
+      pod_scrape:
+        label: Pod metrics scraping through annotations and pod service discovery
+        params: [scrape_interval]
+        artifacts: [prometheus-config.yaml]
+      node_scrape:
+        label: Node and kubelet/cAdvisor metrics scraping
+        params: [scrape_interval]
+        artifacts: [prometheus-rbac.yaml, prometheus-config.yaml]
+      application_scrape:
+        label: Application metrics scraping through ServiceMonitor, PodMonitor, and annotations
+        params: [scrape_interval]
+        artifacts: [application-monitoring-examples.yaml]
+      retention:
+        label: Prometheus retention and storage configuration
+        params: [metrics_retention_time]
+        artifacts: [prometheus-statefulset.yaml]
+
+  exporters:
+    label: Exporters
+    capabilities:
+      node_exporter:
+        label: Node exporter DaemonSet and scrape configuration
+        params: [prometheus_namespace]
+        artifacts: [node-exporter.yaml]
+      kube_state_metrics:
+        label: kube-state-metrics deployment for Kubernetes object state metrics
+        params: [prometheus_namespace]
+        artifacts: [kube-state-metrics.yaml]
+
+  network:
+    label: Network metrics
+    capabilities:
+      network_monitoring:
+        label: Network plugin metrics integration guidance for Cilium, Calico, and common CNI exporters
+        params: [prometheus_namespace, network_plugin]
+        artifacts: [network-monitoring.yaml, README.md]
+
+  grafana:
+    label: Grafana
+    capabilities:
+      datasource:
+        label: Grafana Prometheus datasource provisioning
+        params: [prometheus_namespace]
+        artifacts: [grafana-datasource.yaml]
+      dashboard_provisioning:
+        label: Grafana dashboard provisioning for Kubernetes, node, pod, and workload dashboards
+        params: [prometheus_namespace]
+        artifacts: [grafana-deployment.yaml, README.md]
+
+artifact_recipes:
+  prometheus_grafana_k8s:
+    capabilities:
+      - prometheus.kubernetes_sd
+      - prometheus.pod_scrape
+      - prometheus.node_scrape
+      - prometheus.application_scrape
+      - prometheus.retention
+      - exporters.node_exporter
+      - exporters.kube_state_metrics
+      - network.network_monitoring
+      - grafana.datasource
+      - grafana.dashboard_provisioning
+    flow:
+      - create_monitoring_namespace
+      - configure_prometheus_rbac
+      - configure_kubernetes_service_discovery
+      - deploy_exporters
+      - deploy_prometheus
+      - configure_grafana_datasource
+      - provision_dashboards
+      - document_dry_run_apply
+    files:
+      - namespace.yaml
+      - prometheus-rbac.yaml
+      - prometheus-config.yaml
+      - prometheus-statefulset.yaml
+      - node-exporter.yaml
+      - kube-state-metrics.yaml
+      - grafana-datasource.yaml
+      - grafana-deployment.yaml
+      - application-monitoring-examples.yaml
+      - network-monitoring.yaml
+      - README.md

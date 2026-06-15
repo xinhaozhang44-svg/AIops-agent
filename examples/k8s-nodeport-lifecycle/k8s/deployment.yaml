@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hanshuaishuai-dp
+  labels:
+    app: hanshuaishuai-dp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: hanshuaishuai-dp
+  template:
+    metadata:
+      labels:
+        app: hanshuaishuai-dp
+    spec:
+      imagePullSecrets:
+        - name: harbor-secret
+      containers:
+        - name: hanshuaishuai-dp
+          image: 192.168.10.129:8888/agent/hanshuaishuai-dp:1.0
+          ports:
+            - containerPort: 30080
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /metric
+              port: 30080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /metric2
+              port: 30080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3

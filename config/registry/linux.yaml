@@ -1,0 +1,204 @@
+linux.host:
+  short_name: linux_host
+  description: Linux 主机地址或主机名。
+  question: 目标 Linux 主机是什么？
+  example: app-01.example.com
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [host, target_host]
+
+linux.ssh_port:
+  short_name: linux_ssh_port
+  description: SSH 端口。
+  question: SSH 端口是多少？
+  example: 22
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [ssh_port]
+
+linux.ssh_credentials_id:
+  short_name: linux_ssh_credentials_id
+  description: Jenkins 或自动化平台中的 SSH 凭据 ID。
+  question: SSH credentialsId 是什么？
+  example: ssh-prod-app
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [ssh_credentials_id]
+
+linux.service_name:
+  short_name: linux_service_name
+  description: systemd 服务名称。
+  question: systemd 服务名称是什么？
+  example: nginx
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [systemd_service_name]
+
+linux.unit_file_path:
+  short_name: linux_unit_file_path
+  description: systemd unit 文件路径。
+  question: systemd unit 文件路径是什么？
+  example: /etc/systemd/system/payment-service.service
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [unit_file_path]
+
+linux.log_paths:
+  short_name: linux_log_paths
+  description: 需要检查的日志文件路径列表。
+  question: 需要检查哪些日志路径？
+  example: /var/log/nginx/error.log,/var/log/app/app.log
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [log_paths]
+
+linux.os_family:
+  short_name: linux_os_family
+  description: Linux 发行版家族。
+  question: Linux 发行版家族是什么？
+  example: ubuntu
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [linux_distro]
+
+linux.admin_user:
+  short_name: linux_admin_user
+  description: 服务器管理用户。
+  question: 服务器管理用户是什么？
+  example: ops
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [server_admin_user]
+
+linux.hardening_profile:
+  short_name: linux_hardening_profile
+  description: SSH 或服务器安全加固级别。
+  question: 安全加固级别是什么？
+  example: production
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [ssh_hardening_profile]
+
+linux.firewall_ports:
+  short_name: linux_firewall_ports
+  description: 需要开放的防火墙端口列表。
+  question: 需要开放哪些端口？
+  example: 22/tcp,80/tcp,443/tcp
+  type: list
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [firewall_port_list]
+
+linux.firewall_zone:
+  short_name: linux_firewall_zone
+  description: 防火墙 zone 或策略组。
+  question: 防火墙 zone 是什么？
+  example: public
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [firewall_zone_name]
+
+linux.disk_paths:
+  short_name: linux_disk_paths
+  description: 磁盘清理或检查路径列表。
+  question: 需要检查哪些磁盘路径？
+  example: /,/var/log,/tmp
+  type: list
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [linux_cleanup_paths]
+
+linux.cpu_threshold:
+  short_name: linux_cpu_threshold
+  description: CPU 异常阈值。
+  question: CPU 异常阈值是多少？
+  example: 90
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [cpu_usage_threshold]
+
+linux.memory_threshold:
+  short_name: linux_memory_threshold
+  description: 内存异常阈值。
+  question: 内存异常阈值是多少？
+  example: 85
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [memory_usage_threshold]
+
+linux.target_port:
+  short_name: linux_target_port
+  description: 需要排查占用情况的本机端口。
+  question: 需要排查哪个端口？
+  example: 8080
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [linux_port]
+
+linux.process_name:
+  short_name: linux_process_name
+  description: 需要排查的进程名称。
+  question: 需要排查哪个进程？
+  example: java
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [linux_process]
+
+linux.package_manager:
+  short_name: linux_package_manager
+  description: Linux 包管理器。
+  question: Linux 包管理器是什么？
+  example: apt
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [linux_pkg_manager]

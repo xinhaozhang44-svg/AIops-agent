@@ -1,0 +1,72 @@
+backup.source_paths:
+  short_name: backup_source_paths
+  description: 备份源路径列表。
+  question: 需要备份哪些路径？
+  example: /etc/nginx,/var/lib/app
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [backup_paths]
+
+backup.destination:
+  short_name: backup_destination
+  description: 备份目标位置。
+  question: 备份目标位置是什么？
+  example: s3://ops-backup/payment-service
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [backup_destination]
+
+backup.schedule:
+  short_name: backup_schedule
+  description: 备份调度表达式。
+  question: 备份调度是什么？
+  example: 0 2 * * *
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [backup_cron]
+
+backup.retention_days:
+  short_name: backup_retention_days
+  description: 备份保留天数。
+  question: 备份保留多少天？
+  example: 14
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [backup_retention_days]
+
+backup.encryption_key_ref:
+  short_name: backup_encryption_key_ref
+  description: 备份加密密钥引用。
+  question: 备份加密密钥引用是什么？
+  example: kms-key-prod-backup
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [backup_kms_key]
+
+backup.restore_target_path:
+  short_name: backup_restore_target_path
+  description: 恢复目标路径。
+  question: 恢复目标路径是什么？
+  example: /tmp/restore/payment-service
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [restore_target_path]

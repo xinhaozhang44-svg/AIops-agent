@@ -1,0 +1,4 @@
+project_id: hanshuaishuai-dp
+params:
+  k8s.namespace: hanshuaishuai
+  k8s.workload_name: hanshuaishuai-dp

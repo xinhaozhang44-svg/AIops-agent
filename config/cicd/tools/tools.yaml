@@ -1,0 +1,17 @@
+version: v1
+tools:
+  gitlab:
+    commands:
+      - git clone
+      - git checkout
+  docker:
+    commands:
+      - docker build
+      - docker push
+  kubectl:
+    commands:
+      - kubectl apply
+      - kubectl rollout status
+  jenkins:
+    commands:
+      - render Jenkinsfile

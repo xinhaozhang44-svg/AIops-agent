@@ -1,0 +1,49 @@
+jenkins.url:
+  short_name: jenkins_url
+  description: Jenkins 服务地址。
+  question: Jenkins 服务地址是什么？
+  example: http://192.168.10.129:8080
+  type: url
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [jenkins_host]
+
+jenkins.user:
+  short_name: user
+  description: Jenkins 用户名。当前仅用于兼容旧环境画像。
+  question: Jenkins 用户名是什么？
+  example: admin
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: false
+  aliases: [jenkins_user]
+
+jenkins.token:
+  short_name: token
+  description: Jenkins API token。当前仅用于兼容旧环境画像，不允许写回。
+  question: Jenkins API token 是什么？建议后续改为凭据引用。
+  example: "***"
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: true
+  secret_mode: plaintext_legacy
+  aliases: [jenkins_token]
+
+jenkins.agent:
+  short_name: jenkins_agent
+  description: Jenkins pipeline 使用的 agent 标签或 any。
+  question: Jenkins pipeline 使用哪个 agent？
+  example: any
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [agent]
+

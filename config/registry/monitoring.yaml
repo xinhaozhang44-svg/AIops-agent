@@ -1,0 +1,119 @@
+monitoring.metrics_endpoint:
+  short_name: metrics_endpoint
+  description: 指标采集端点。
+  question: 指标采集端点是什么？
+  example: /actuator/prometheus
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [metrics_path]
+
+monitoring.scrape_interval:
+  short_name: scrape_interval
+  description: 指标采集间隔。
+  question: 指标采集间隔是多少？
+  example: 30s
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [prometheus_scrape_interval]
+
+monitoring.alert_receiver:
+  short_name: alert_receiver
+  description: 告警接收人或接收组。
+  question: 告警接收人或接收组是什么？
+  example: sre-oncall
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [alert_group]
+
+monitoring.dashboard_name:
+  short_name: dashboard_name
+  description: 监控面板名称。
+  question: 监控面板名称是什么？
+  example: payment-service-overview
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [grafana_dashboard_name]
+
+monitoring.slo_availability:
+  short_name: slo_availability
+  description: 可用性 SLO。
+  question: 可用性 SLO 是多少？
+  example: 99.9
+  type: float
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [availability_slo]
+
+monitoring.prometheus_namespace:
+  short_name: prometheus_namespace
+  description: Prometheus 部署 namespace。
+  question: Prometheus 部署 namespace 是什么？
+  example: monitoring
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [monitoring_namespace]
+
+monitoring.node_exporter_targets:
+  short_name: node_exporter_targets
+  description: Node Exporter 目标节点列表。
+  question: Node Exporter 目标节点有哪些？
+  example: node-1.example.com,node-2.example.com
+  type: list
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [node_exporter_nodes]
+
+monitoring.elk_endpoint:
+  short_name: elk_endpoint
+  description: ELK 或 Elasticsearch 接入地址。
+  question: ELK 接入地址是什么？
+  example: https://elasticsearch.example.com:9200
+  type: url
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [elasticsearch_endpoint]
+
+monitoring.log_index_prefix:
+  short_name: log_index_prefix
+  description: 应用日志索引前缀。
+  question: 日志索引前缀是什么？
+  example: payment-service
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [elk_index_prefix]
+
+monitoring.log_shipper:
+  short_name: log_shipper
+  description: 日志采集组件。
+  question: 日志采集组件是什么？
+  example: filebeat
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [log_shipper_type]

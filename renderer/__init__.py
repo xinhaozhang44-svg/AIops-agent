@@ -1,0 +1,1 @@
+"""Standalone CICD renderer package."""

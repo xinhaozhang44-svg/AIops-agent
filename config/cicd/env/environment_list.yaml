@@ -1,0 +1,96 @@
+version: v2
+naming_policy:
+  description: CICD 参数必须直接使用当前项目统一参数名；不要为已有参数创建带 git_/k8s_/docker_/build_ 前缀的新名字。
+  canonical_only: true
+  examples:
+    branch: 使用 branch，不要使用 git_branch
+    git_url: 使用 git_url，不要使用 git_repo_url
+    namespace: 使用 namespace，不要使用 k8s_namespace
+    image_name: 使用 image_name，不要使用 docker_image_name
+    base_image: 使用 base_image，不要使用 build_base_image
+    dockerfile: 使用 dockerfile；如果规划器确实需要文件路径字段，可使用项目画像中的 dockerfile_path
+profiles:
+  gitlab:
+    path: config/cicd/env/gitlab.yaml
+    description: GitLab 源码仓库配置
+    params:
+      git_url:
+        description: 项目 Git 仓库地址；项目级配置优先，不要新建 git_repo_url
+      git_project_path:
+        description: GitLab 项目路径；不要新建 git_repo_path
+      branch:
+        description: 默认 Git 分支；参数名必须是 branch，不要使用 git_branch
+      gitlab_url:
+        description: GitLab 服务地址
+      gitlab_credentials_id:
+        description: Jenkins 内配置的 GitLab 凭据 ID；不要写入 token
+      pom_path:
+        description: Maven pom.xml 路径
+  harbor:
+    path: config/cicd/env/harbor.yaml
+    description: Harbor 镜像仓库配置
+    params:
+      harbor_url:
+        description: Harbor 服务 URL，用于 UI/API/HTTP 探活；可包含 http:// 或 https://；不要新建 registry_url
+      harbor_registry:
+        description: Docker registry host，用于 docker login、镜像 tag、Kubernetes image；不要包含 http:// 或 https://
+      harbor_project:
+        description: Harbor 项目名；不要新建 registry_project
+      image_name:
+        description: 镜像名称；不要新建 docker_image_name
+      image_tag:
+        description: 镜像标签；优先由版本号或 commit SHA 提供
+      harbor_credentials_id:
+        description: Jenkins 内配置的 Harbor 凭据 ID；不要写入 username/password
+  jenkins:
+    path: config/cicd/env/jenkins.yaml
+    description: Jenkins 流水线配置
+    params:
+      jenkins_url:
+        description: Jenkins 服务地址
+      gitlab_credentials_id:
+        description: Jenkins 内配置的 GitLab 凭据 ID；不要写入 token
+      harbor_credentials_id:
+        description: Jenkins 内配置的 Harbor 凭据 ID；不要写入 username/password
+  k8s:
+    path: config/cicd/env/k8s.yaml
+    description: Kubernetes 集群配置
+    params:
+      namespace:
+        description: Kubernetes namespace；不要新建 k8s_namespace
+      replicas:
+        description: Pod 副本数；不要新建 k8s_replicas
+      service_type:
+        description: Kubernetes Service 类型；不要新建 k8s_service_type
+      container_port:
+        description: 容器服务端口；不要新建 metrics_port 或 k8s_port，除非指标端口确实独立
+      health_check_path:
+        description: 健康检查 HTTP 路径；不要新建 k8s_health_check_path
+      metrics_path:
+        description: Prometheus 指标 HTTP 路径
+      cpu_request:
+        description: Pod CPU request；不要新建 k8s_resource_requests_cpu
+      memory_request:
+        description: Pod memory request；不要新建 k8s_resource_requests_memory
+      cpu_limit:
+        description: Pod CPU limit；不要新建 k8s_resource_limits_cpu
+      memory_limit:
+        description: Pod memory limit；不要新建 k8s_resource_limits_memory
+      kubeconfig:
+        description: kubeconfig 路径；不要新建 kubeconfig_path，也不要写入 kubeconfig 内容
+  build:
+    path: config/cicd/env/build.yaml
+    description: 构建环境配置
+    params:
+      maven_version:
+        description: Maven 版本
+      jdk_version:
+        description: JDK 版本
+      base_image:
+        description: 应用运行基础镜像；不要新建 build_base_image
+      ci_platform:
+        description: CI/CD 平台，例如 jenkins
+  user:
+    path: config/cicd/env/user_list.yaml
+    description: 用户交互补充的 CICD 参数
+    params: {}

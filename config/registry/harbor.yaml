@@ -1,0 +1,74 @@
+harbor.url:
+  short_name: harbor_url
+  description: Harbor HTTP 服务地址，用于 UI/API/探活，不用于 Docker 镜像引用。
+  question: Harbor HTTP 服务地址是什么？
+  example: http://192.168.10.129:8888
+  type: url
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [registry_url]
+
+harbor.registry:
+  short_name: harbor_registry
+  description: Docker Registry 地址，不包含 http/https 协议。
+  question: Harbor Registry 地址是什么？
+  example: 192.168.10.129:8888
+  type: hostname
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [registry_host]
+
+harbor.project:
+  short_name: harbor_project
+  description: Harbor 中保存镜像的项目名。
+  question: 镜像要推送到 Harbor 的哪个项目？
+  example: agent
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [registry_project]
+
+harbor.username:
+  short_name: username
+  description: Harbor 用户名。当前仅用于兼容旧环境画像。
+  question: Harbor 用户名是什么？
+  example: admin
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: false
+  aliases: [harbor_username]
+
+harbor.password:
+  short_name: password
+  description: Harbor 明文密码。当前仅用于兼容旧环境画像，不允许写回。
+  question: Harbor 密码是什么？建议后续改为凭据引用。
+  example: "***"
+  type: string
+  project_level: false
+  writable: false
+  write_back_target: none
+  sensitive: true
+  secret_mode: plaintext_legacy
+  aliases: [harbor_password]
+
+harbor.credentials_id:
+  short_name: harbor_credentials_id
+  description: Jenkins 中用于访问 Harbor 的凭据 ID。
+  question: Jenkins 里用于访问 Harbor 的 credentialsId 是什么？
+  example: harbor-creds-id
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [registry_credentials_id]
+

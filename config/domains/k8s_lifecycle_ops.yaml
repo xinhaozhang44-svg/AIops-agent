@@ -1,0 +1,176 @@
+id: k8s/lifecycle_ops
+route: k8s_lifecycle_ops
+title: Kubernetes 应用部署、更新、回滚与扩缩容
+loop: artifact_repair_loop
+params:
+  required:
+  - k8s.namespace
+  - k8s.workload_name
+  optional:
+  - k8s.kubeconfig_credentials_id
+  - k8s.context
+  - k8s.manifest_path
+  - k8s.workload_kind
+  - k8s.rollout_timeout
+  - k8s.desired_replicas
+  - k8s.ingress_host
+  - k8s.ingress_class
+  - k8s.ingress_path
+  - app.deployment_name
+  - app.service_name
+  - app.service_type
+  - app.container_port
+  - app.replicas
+  - app.image_name
+  - app.image_tag
+  - app.project_name
+  - app.node_port
+  - app.health_check_path
+  - harbor.registry
+  - harbor.project
+  - harbor.credentials_id
+  - k8s.image_pull_secret
+  - k8s.cpu_request
+  - k8s.cpu_limit
+  - k8s.memory_request
+  - k8s.memory_limit
+  - k8s.liveness_probe_path
+  - k8s.readiness_probe_path
+  - k8s.probe_initial_delay_seconds
+  - k8s.probe_period_seconds
+  - k8s.verify_node_ip
+  - k8s.apply_changes
+llm_domain:
+  description: 生成 Kubernetes 首次部署、滚动更新、回滚、扩缩容、Service 暴露、资源限制、探针和 Harbor 镜像发布方案。
+  default_recipe: k8s_lifecycle_runbook
+  flow:
+  - resolve_workload_identity
+  - resolve_image_and_registry
+  - render_or_validate_manifests
+  - configure_service_exposure
+  - configure_resources_and_probes
+  - kubectl_apply_dry_run
+  - optional_real_apply_gate
+  - rollout_status
+  - scale_or_rollback
+  - verify_service_nodeport_or_ingress
+  artifacts:
+  - path: k8s/deployment.yaml
+    purpose: Deployment 或工作负载 manifest，包含镜像、replicas、resources 和 probes。
+  - path: k8s/service.yaml
+    purpose: Service manifest，支持 ClusterIP、NodePort、LoadBalancer。
+  - path: k8s/ingress.yaml
+    purpose: Ingress manifest，按需生成。
+  - path: scripts/k8s-lifecycle.sh
+    purpose: dry-run、apply、rollout、scale、rollback、NodePort/Ingress 验证操作脚本。
+  generation_rules:
+  - 已收敛 params 和用户 request 中的显式值必须实体化到产物，禁止降级成 ${VAR:-value} 或 {{ param }} 占位。
+  - 所有 kubectl 命令必须显式指定 namespace，优先使用已收敛 namespace 字面值。
+  - Kubernetes Deployment/Service manifest 不应依赖运行时模板变量；已知 workload、replicas、service_type、container_port、image、resources、probes
+    必须写成确定值。
+  - dry-run 阶段只能使用 --dry-run=server/client、diff、get、describe。
+  - 真实 apply/scale/rollback 必须由 apply_changes/APPLY_CHANGES 和人工确认保护。
+  - 滚动更新必须检查 kubectl rollout status。
+  - 回滚必须使用 rollout undo 或明确的上一版 manifest，并在回滚后验证。
+  - Service 为 NodePort 时，如 node_port 已知必须写入 nodePort；如未知则允许 Kubernetes 自动分配并在脚本中查询实际
+    NodePort。
+  - NodePort 验证禁止 fallback 到 127.0.0.1；必须使用 k8s_verify_node_ip，或从 kubectl get nodes
+    解析 InternalIP/ExternalIP，解析失败应报错退出。
+  - Ingress 必须绑定 service_name、service_port、host 和 path；未提供 host 时不要伪造域名。
+  - Harbor 镜像引用必须使用 harbor_registry/harbor_project/image_name/image_tag，Docker/Kubernetes
+    image 字段不得包含 http:// 或 https://。
+  - 资源限制和探针在用户需求或 params 中出现时必须写入 Deployment。
+  acceptance_rules:
+    namespace:
+      severity: high
+      rule: kubectl 命令必须指定已收敛 namespace。
+    param_materialization:
+      severity: high
+      rule: 已知参数不得以模板变量或环境变量默认值形式替代。
+    apply_gate:
+      severity: high
+      rule: 真实变更必须有 apply gate 和人工确认。
+    rollout:
+      severity: high
+      rule: 变更后必须检查 rollout status。
+    service_exposure:
+      severity: high
+      rule: Service 类型、端口、NodePort/Ingress 必须与用户需求和 params 一致。
+    resources:
+      severity: medium
+      rule: 用户指定 CPU/内存 request/limit 时必须写入 resources。
+    probes:
+      severity: medium
+      rule: 用户要求存活/就绪探针时必须写入 livenessProbe/readinessProbe。
+    harbor_image:
+      severity: high
+      rule: 镜像必须使用 Harbor registry/project/image/tag 组合，不得使用含协议的镜像地址。
+    nodeport_verify:
+      severity: high
+      rule: NodePort 验证不得使用 127.0.0.1 fallback；无法解析 Node IP 时必须失败并提示参数。
+operations:
+  deployment_lifecycle:
+    label: Kubernetes 应用生命周期操作
+    capabilities:
+      workload_identity:
+        label: 识别 namespace、workload kind/name、deployment/service 名称
+        params:
+        - k8s.namespace
+        - k8s.workload_kind
+        - k8s.workload_name
+        - app.deployment_name
+        - app.service_name
+        artifacts:
+        - k8s/deployment.yaml
+        - k8s/service.yaml
+      image_release:
+        label: Harbor 镜像发布引用
+        params:
+        - harbor.registry
+        - harbor.project
+        - app.image_name
+        - app.image_tag
+        - k8s.image_pull_secret
+        artifacts:
+        - k8s/deployment.yaml
+      service_exposure:
+        label: Service/Ingress 暴露
+        params:
+        - app.service_type
+        - app.container_port
+        - app.node_port
+        - k8s.ingress_host
+        - k8s.ingress_class
+        - k8s.ingress_path
+        artifacts:
+        - k8s/service.yaml
+        - k8s/ingress.yaml
+      resources_and_probes:
+        label: 副本、资源限制、存活/就绪探针
+        params:
+        - app.replicas
+        - k8s.cpu_request
+        - k8s.cpu_limit
+        - k8s.memory_request
+        - k8s.memory_limit
+        - k8s.liveness_probe_path
+        - k8s.readiness_probe_path
+        - app.health_check_path
+        artifacts:
+        - k8s/deployment.yaml
+      safe_apply_and_repair:
+        label: dry-run、人工确认、rollout、扩缩容、回滚
+        params:
+        - k8s.apply_changes
+        - k8s.rollout_timeout
+        - k8s.desired_replicas
+        artifacts:
+        - scripts/k8s-lifecycle.sh
+      post_deploy_verification:
+        label: Service、Ingress、NodePort 验证
+        params:
+        - k8s.verify_node_ip
+        - k8s.ingress_host
+        - k8s.ingress_path
+        artifacts:
+        - scripts/k8s-lifecycle.sh

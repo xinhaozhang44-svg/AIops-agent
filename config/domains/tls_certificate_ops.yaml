@@ -1,0 +1,44 @@
+id: tls/certificate_ops
+route: tls_certificate_ops
+title: TLS 证书检查与续期方案
+loop: artifact_repair_loop
+
+params:
+  required:
+    - tls.common_name
+    - tls.cert_path
+    - tls.key_path
+  optional:
+    - tls.san_domains
+    - tls.issuer
+    - tls.renew_days_before_expiry
+    - nginx.config_path
+    - nginx.server_name
+
+llm_domain:
+  description: 生成 TLS 证书检查、到期告警、续期和 Nginx/服务 reload 方案。
+  default_recipe: tls_check_and_renew
+  flow:
+    - inspect_certificate
+    - verify_private_key_match
+    - check_expiry
+    - validate_san
+    - generate_renew_plan
+    - post_renew_reload
+    - rollback_plan
+  artifacts:
+    - path: scripts/tls-check.sh
+      purpose: 检查证书有效期、SAN、私钥匹配。
+    - path: scripts/tls-renew-plan.sh
+      purpose: 提供可审计续期流程骨架。
+  generation_rules:
+    - 私钥只允许以路径引用，不得读取或输出私钥内容。
+    - 续期前后都要验证证书和私钥是否匹配。
+    - reload 服务前必须有配置校验。
+  acceptance_rules:
+    private_key_safe:
+      severity: high
+      rule: 产物不得打印或保存私钥内容。
+    expiry_check:
+      severity: high
+      rule: 必须检查 notAfter 和续期阈值。

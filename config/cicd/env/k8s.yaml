@@ -1,0 +1,4 @@
+k8s_master_ip: 192.168.10.102
+namespace: default
+replicas: 2
+kubeconfig: ~/.kube/config

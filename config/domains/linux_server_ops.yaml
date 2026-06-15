@@ -1,0 +1,57 @@
+id: linux/server_ops
+route: linux_server_ops
+title: Linux 服务器初始化、安全加固与资源排障
+loop: artifact_repair_loop
+
+params:
+  required:
+    - linux.host
+  optional:
+    - linux.os_family
+    - linux.admin_user
+    - linux.ssh_port
+    - linux.ssh_credentials_id
+    - linux.hardening_profile
+    - linux.firewall_ports
+    - linux.firewall_zone
+    - linux.disk_paths
+    - linux.cpu_threshold
+    - linux.memory_threshold
+    - linux.target_port
+    - linux.process_name
+    - network.target_host
+    - network.target_port
+    - network.protocol
+
+llm_domain:
+  description: 生成新服务器初始化、SSH 安全加固、防火墙开放、磁盘清理、CPU/内存/端口/网络排障方案。
+  default_recipe: linux_server_ops_runbook
+  flow:
+    - baseline_inventory
+    - user_and_ssh_hardening
+    - firewall_plan
+    - disk_cpu_memory_port_diagnosis
+    - network_connectivity_diagnosis
+    - safe_change_and_rollback
+  artifacts:
+    - path: scripts/server-init.sh
+      purpose: 新服务器初始化脚本。
+    - path: scripts/ssh-hardening.sh
+      purpose: SSH 安全加固脚本。
+    - path: scripts/firewall-open-ports.sh
+      purpose: 防火墙端口开放脚本。
+    - path: scripts/linux-diagnose.sh
+      purpose: 磁盘、CPU、内存、端口、网络排障脚本。
+  generation_rules:
+    - 变更 SSH 配置前必须备份 sshd_config，并保留回滚命令。
+    - 防火墙变更必须先输出计划，真实开放端口必须有 apply 开关。
+    - 磁盘清理默认 dry-run，不得直接删除业务目录。
+    - CPU/内存/端口/网络排障默认只读。
+    - 不得硬编码 SSH 密码或私钥。
+  acceptance_rules:
+    ssh_backup:
+      severity: high
+      rule: 修改 SSH 前必须备份并提供回滚。
+    destructive_guard:
+      severity: high
+      rule: 清理和防火墙变更必须有 dry-run/apply 边界。

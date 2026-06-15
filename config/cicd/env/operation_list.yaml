@@ -1,0 +1,30 @@
+version: v1
+description: AI Ops Agent supported operation registry.
+
+operations:
+  cicd_deploy:
+    profile: config/operation_profiles/cicd_deploy.yaml
+    intent_examples:
+      - 把 xzs 项目部署到 dev，版本 1.0
+      - 发布 xzs 到测试环境
+    required_basic_info:
+      - action_type
+      - project_name
+
+  pod_diagnosis:
+    profile: config/operation_profiles/pod_diagnosis.yaml
+    intent_examples:
+      - 帮我看看 xzs 的 Pod 为什么起不来
+      - 排查 xzs 服务在 Kubernetes 里的启动失败
+    required_basic_info:
+      - action_type
+      - project_name
+
+  log_backup:
+    status: active
+    profile: config/operation_profiles/log_backup.yaml
+    intent_examples:
+      - 把 /var/log/nginx 备份到 /backup/nginx
+      - 备份 nginx 日志目录
+    required_basic_info:
+      - action_type

@@ -1,0 +1,41 @@
+id: linux/service_ops
+route: linux_service_ops
+title: Linux 服务巡检与修复
+loop: artifact_repair_loop
+
+params:
+  required:
+    - linux.service_name
+  optional:
+    - linux.host
+    - linux.ssh_port
+    - linux.ssh_credentials_id
+    - linux.unit_file_path
+    - linux.log_paths
+
+llm_domain:
+  description: 生成 systemd 服务巡检、重启、日志采集和回滚方案。
+  default_recipe: systemd_service_runbook
+  flow:
+    - inspect_service_status
+    - inspect_unit_file
+    - inspect_recent_logs
+    - inspect_resource_usage
+    - safe_restart_plan
+    - rollback_plan
+  artifacts:
+    - path: scripts/service-diagnose.sh
+      purpose: systemctl status、journalctl、资源检查脚本。
+    - path: scripts/service-restart.sh
+      purpose: 带前置检查和后置验证的 restart 脚本。
+  generation_rules:
+    - restart 前必须采集 status 和最近日志。
+    - restart 后必须验证 active 状态。
+    - 不得硬编码 SSH 密码或私钥。
+  acceptance_rules:
+    precheck:
+      severity: high
+      rule: 服务变更前必须有状态和日志预检查。
+    postcheck:
+      severity: high
+      rule: restart 后必须验证服务 active。

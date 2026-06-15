@@ -1,0 +1,55 @@
+id: observability/stack_ops
+route: observability_stack_ops
+title: Prometheus、Node Exporter 与 ELK 日志接入
+loop: artifact_repair_loop
+
+params:
+  required:
+    - monitoring.prometheus_namespace
+  optional:
+    - app.project_name
+    - monitoring.metrics_endpoint
+    - monitoring.scrape_interval
+    - monitoring.node_exporter_targets
+    - monitoring.alert_receiver
+    - monitoring.elk_endpoint
+    - monitoring.log_index_prefix
+    - monitoring.log_shipper
+    - log.source_paths
+    - k8s.namespace
+    - k8s.label_selector
+
+llm_domain:
+  description: 生成 Prometheus 部署、Node Exporter 接入、应用指标采集、告警规则和 ELK 日志接入方案。
+  default_recipe: observability_stack_runbook
+  flow:
+    - deploy_prometheus_or_validate_stack
+    - onboard_node_exporter
+    - configure_app_metrics_scrape
+    - configure_alert_rules
+    - configure_log_shipper_to_elk
+    - validate_queries_and_ingestion
+  artifacts:
+    - path: monitoring/prometheus-values.yaml
+      purpose: Prometheus 部署或配置参数。
+    - path: monitoring/node-exporter-targets.yaml
+      purpose: Node Exporter 接入目标配置。
+    - path: monitoring/alerts.yaml
+      purpose: 告警规则。
+    - path: logging/filebeat-config.yaml
+      purpose: 应用日志接入 ELK 的采集配置。
+    - path: scripts/observability-verify.sh
+      purpose: Prometheus targets、告警和 ELK 写入验证脚本。
+  generation_rules:
+    - Prometheus 部署必须说明 namespace、service discovery 或静态 targets。
+    - Node Exporter 接入必须包含 targets 验证。
+    - ELK 接入不得内联 Elasticsearch 密码或 token。
+    - 日志采集必须绑定 log.source_paths 和 log_index_prefix。
+    - 验证脚本必须只读查询，不修改集群或索引。
+  acceptance_rules:
+    targets:
+      severity: high
+      rule: 必须包含 Prometheus targets 验证。
+    log_ingestion:
+      severity: high
+      rule: ELK 接入必须包含日志写入或查询验证。

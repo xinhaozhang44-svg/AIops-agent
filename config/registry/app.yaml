@@ -1,0 +1,336 @@
+app.project_name:
+  short_name: project_name
+  description: 项目或服务名称。
+  question: 要配置哪个项目或服务？
+  example: xzs
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  unique_key: true
+  aliases: [app_name]
+
+app.deployment_name:
+  short_name: deployment_name
+  description: Kubernetes Deployment 名称。
+  question: Kubernetes Deployment 名称是什么？
+  example: payment-service
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [k8s_deployment_name]
+
+app.service_name:
+  short_name: service_name
+  description: Kubernetes Service 名称。
+  question: Kubernetes Service 名称是什么？
+  example: payment-service-svc
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [k8s_service_name]
+
+app.git_url:
+  short_name: git_url
+  description: 当前项目的 Git 仓库地址。
+  question: 当前项目的 Git 仓库地址是什么？
+  example: http://192.168.10.102/root/xzs.git
+  type: url
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [repo_url, git_repo_url]
+
+app.git_project_path:
+  short_name: git_project_path
+  description: GitLab 中的项目路径。
+  question: GitLab 中的项目路径是什么？
+  example: root/xzs
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.local_source_path:
+  short_name: local_source_path
+  description: 本地源码路径。
+  question: 本地源码路径是什么？
+  example: /root/CI-CD/test/xzs/xzs-mysql-master/source/xzs
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.branch:
+  short_name: branch
+  description: 默认构建分支。
+  question: 默认构建哪个 Git 分支？
+  example: main
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [git_branch]
+
+app.pom_path:
+  short_name: pom_path
+  description: Maven 项目的 pom.xml 路径。
+  question: pom.xml 路径是什么？
+  example: xzs-mysql-master/source/xzs/pom.xml
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.build_method:
+  short_name: build_method
+  description: 项目构建方式。
+  question: 项目构建方式是什么？
+  example: maven
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.maven_goal:
+  short_name: maven_goal
+  description: Maven 构建 goal。
+  question: Maven 构建 goal 是什么？
+  example: package
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.dockerfile:
+  short_name: dockerfile
+  description: Dockerfile 模板路径。
+  question: Dockerfile 模板路径是什么？
+  example: config/cicd/templates/xzs.Dockerfile
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.dockerfile_path:
+  short_name: dockerfile_path
+  description: Dockerfile 实际路径。
+  question: Dockerfile 实际路径是什么？
+  example: config/cicd/templates/xzs.Dockerfile
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.image_name:
+  short_name: image_name
+  description: 当前服务的镜像名称。
+  question: 当前服务的镜像名称是什么？
+  example: xzs
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [docker_image_name]
+
+app.image_tag:
+  short_name: image_tag
+  description: 本次构建和发布使用的镜像标签。
+  question: 本次发布使用哪个镜像 tag？
+  example: "1.0"
+  type: string
+  project_level: true
+  writable: false
+  write_back_target: none
+  sensitive: false
+  aliases: [version, release_tag]
+
+app.container_port:
+  short_name: container_port
+  description: 应用容器监听端口。
+  question: 应用容器监听端口是多少？
+  example: "8080"
+  type: integer
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [app_port]
+
+app.service_type:
+  short_name: service_type
+  description: Kubernetes Service 类型。
+  question: Service 类型是什么？
+  example: ClusterIP
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.node_port:
+  short_name: node_port
+  description: NodePort 类型 Service 使用的节点端口。
+  question: NodePort 端口是多少？
+  example: "30080"
+  type: integer
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.replicas:
+  short_name: replicas
+  description: Kubernetes Deployment 副本数。
+  question: Deployment 副本数是多少？
+  example: "2"
+  type: integer
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.health_check_path:
+  short_name: health_check_path
+  description: 应用健康检查路径。
+  question: 应用健康检查路径是什么？
+  example: /
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: []
+
+app.runtime_type:
+  short_name: runtime_type
+  description: 应用运行时或发布形态。
+  question: 应用运行时类型是什么？
+  example: spring_boot_jar
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [app_runtime_type]
+
+app.artifact_path:
+  short_name: artifact_path
+  description: 构建产物路径。
+  question: 构建产物路径是什么？
+  example: target/payment-service.jar
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [build_artifact_path]
+
+app.jar_path:
+  short_name: jar_path
+  description: Spring Boot Jar 包路径。
+  question: Jar 包路径是什么？
+  example: target/payment-service.jar
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [spring_boot_jar_path]
+
+app.war_path:
+  short_name: war_path
+  description: Java War 包路径。
+  question: War 包路径是什么？
+  example: target/payment-service.war
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [java_war_path]
+
+app.build_command:
+  short_name: build_command
+  description: 项目构建命令。
+  question: 构建命令是什么？
+  example: mvn -B clean package
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [project_build_command]
+
+app.package_manager:
+  short_name: package_manager
+  description: 前端或脚本项目包管理器。
+  question: 包管理器是什么？
+  example: npm
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [node_package_manager]
+
+app.node_build_dir:
+  short_name: node_build_dir
+  description: Node.js 前端构建输出目录。
+  question: 前端构建输出目录是什么？
+  example: dist
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [frontend_build_dir]
+
+app.deploy_path:
+  short_name: deploy_path
+  description: 应用在目标服务器上的部署目录。
+  question: 目标部署目录是什么？
+  example: /opt/payment-service
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [app_deploy_path]
+
+app.health_check_url:
+  short_name: health_check_url
+  description: 发布后健康检查 URL。
+  question: 发布后健康检查 URL 是什么？
+  example: http://127.0.0.1:8080/actuator/health
+  type: url
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [post_deploy_health_url]

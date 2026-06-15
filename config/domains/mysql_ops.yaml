@@ -1,0 +1,51 @@
+id: database/mysql_ops
+route: mysql_ops
+title: MySQL 巡检、备份与主从检查
+loop: artifact_repair_loop
+
+params:
+  required:
+    - database.mysql_host
+    - database.mysql_port
+    - database.mysql_credentials_id
+  optional:
+    - database.mysql_database
+    - database.mysql_replica_hosts
+    - database.mysql_replication_credentials_id
+    - database.slow_query_threshold_seconds
+    - database.mysql_backup_path
+    - database.mysql_restore_file
+    - backup.destination
+    - backup.retention_days
+
+llm_domain:
+  description: 生成 MySQL 主从复制部署、主从异常修复、连接检查、慢查询分析、数据库备份和恢复验证方案。
+  default_recipe: mysql_health_backup
+  flow:
+    - check_connectivity
+    - check_version_and_uptime
+    - deploy_or_validate_replication
+    - check_replication
+    - repair_replication_lag_or_broken_io_sql_thread
+    - check_slow_queries
+    - backup_plan
+    - restore_verify_plan
+  artifacts:
+    - path: scripts/mysql-health.sh
+      purpose: MySQL 健康巡检脚本。
+    - path: scripts/mysql-backup.sh
+      purpose: MySQL 备份脚本。
+  generation_rules:
+    - 数据库密码不得硬编码，只能引用 mysql_credentials_id。
+    - 主从复制账号不得硬编码，只能引用 mysql_replication_credentials_id。
+    - 巡检脚本不得执行写操作。
+    - 备份必须包含压缩和校验。
+    - 恢复必须默认生成演练步骤，不得默认覆盖生产库。
+    - 慢查询分析必须包含 slow_query_threshold_seconds、索引建议和风险说明。
+  acceptance_rules:
+    credentials_safe:
+      severity: high
+      rule: 不得内联数据库密码。
+    readonly_health:
+      severity: high
+      rule: 健康检查脚本必须只读。

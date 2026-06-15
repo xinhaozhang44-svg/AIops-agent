@@ -1,0 +1,46 @@
+id: container/docker_compose_ops
+route: docker_compose_ops
+title: Docker Compose 服务部署
+loop: artifact_repair_loop
+
+params:
+  required:
+    - docker.compose_file
+    - docker.compose_project_name
+  optional:
+    - docker.compose_env_file
+    - docker.network_name
+    - linux.host
+    - linux.ssh_credentials_id
+    - app.health_check_url
+    - harbor.registry
+    - harbor.credentials_id
+
+llm_domain:
+  description: 生成 Docker Compose 服务部署、dry-run、拉取镜像、启动、健康检查和回滚方案。
+  default_recipe: docker_compose_deploy
+  flow:
+    - validate_compose_config
+    - docker_compose_config_dry_run
+    - pull_images
+    - backup_current_state
+    - up_services
+    - verify_services
+    - rollback_on_failure
+  artifacts:
+    - path: scripts/compose-deploy.sh
+      purpose: Docker Compose 部署脚本。
+    - path: scripts/compose-rollback.sh
+      purpose: Docker Compose 回滚脚本。
+  generation_rules:
+    - compose 真实 up 前必须先执行 docker compose config。
+    - env 文件只允许路径引用，不得打印敏感内容。
+    - 部署后必须执行 docker compose ps 和健康检查。
+    - 回滚必须支持恢复上一版 compose 文件或镜像 tag。
+  acceptance_rules:
+    dry_run:
+      severity: high
+      rule: 必须包含 docker compose config dry-run。
+    rollback:
+      severity: high
+      rule: 必须包含回滚脚本或步骤。

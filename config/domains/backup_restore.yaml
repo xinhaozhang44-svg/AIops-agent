@@ -1,0 +1,44 @@
+id: backup/restore
+route: backup_restore
+title: 备份与恢复方案
+loop: artifact_repair_loop
+
+params:
+  required:
+    - backup.source_paths
+    - backup.destination
+  optional:
+    - app.project_name
+    - backup.schedule
+    - backup.retention_days
+    - backup.encryption_key_ref
+    - backup.restore_target_path
+    - linux.host
+
+llm_domain:
+  description: 生成文件或配置备份、保留、加密、恢复验证和回滚方案。
+  default_recipe: backup_restore_runbook
+  flow:
+    - validate_sources
+    - run_backup_dry_run
+    - create_backup
+    - verify_checksum
+    - enforce_retention
+    - restore_drill
+  artifacts:
+    - path: scripts/backup.sh
+      purpose: 备份执行脚本。
+    - path: scripts/restore-verify.sh
+      purpose: 恢复演练和校验脚本。
+  generation_rules:
+    - 备份前必须校验源路径存在。
+    - 备份后必须生成 checksum 或等价校验。
+    - 删除旧备份必须受 retention_days 控制。
+    - 加密密钥只能引用 encryption_key_ref，不得内联密钥。
+  acceptance_rules:
+    verify_backup:
+      severity: high
+      rule: 必须包含备份完整性校验。
+    restore_drill:
+      severity: medium
+      rule: 必须包含恢复验证步骤。

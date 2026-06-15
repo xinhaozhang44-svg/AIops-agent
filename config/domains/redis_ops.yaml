@@ -1,0 +1,44 @@
+id: redis/ops
+route: redis_ops
+title: Redis 巡检与配置审计
+loop: artifact_repair_loop
+
+params:
+  required:
+    - redis.host
+    - redis.port
+  optional:
+    - redis.credentials_id
+    - redis.mode
+    - redis.max_memory
+    - redis.eviction_policy
+    - redis.sentinel_hosts
+    - redis.master_name
+
+llm_domain:
+  description: 生成 Redis 单机部署、哨兵部署、连接、内存过高、慢日志、持久化和配置审计方案。
+  default_recipe: redis_health_audit
+  flow:
+    - check_connectivity
+    - deploy_or_validate_standalone
+    - deploy_or_validate_sentinel
+    - inspect_info
+    - inspect_memory
+    - inspect_slowlog
+    - inspect_persistence
+    - audit_config
+  artifacts:
+    - path: scripts/redis-health.sh
+      purpose: Redis 巡检脚本。
+    - path: reports/redis-audit-checklist.md
+      purpose: Redis 配置审计清单。
+  generation_rules:
+    - Redis 密码不得硬编码。
+    - 巡检默认只读，不执行 FLUSH、CONFIG SET 等危险命令。
+    - 如果配置 maxmemory，必须同时检查 eviction_policy。
+    - 哨兵部署必须包含 master_name、至少三个 sentinel 节点和故障切换验证。
+    - 内存过高排查必须检查 used_memory、maxmemory、keyspace、bigkeys 和淘汰策略。
+  acceptance_rules:
+    readonly:
+      severity: high
+      rule: 巡检脚本不得包含危险写命令。

@@ -1,0 +1,41 @@
+id: monitoring/alerting
+route: monitoring_alerting
+title: 监控采集与告警规则
+loop: artifact_repair_loop
+
+params:
+  required:
+    - app.project_name
+    - monitoring.metrics_endpoint
+  optional:
+    - monitoring.scrape_interval
+    - monitoring.alert_receiver
+    - monitoring.dashboard_name
+    - monitoring.slo_availability
+    - k8s.namespace
+    - k8s.label_selector
+
+llm_domain:
+  description: 生成 Prometheus 采集、告警规则、SLO 和 Grafana 面板草案。
+  default_recipe: prometheus_alerting_pack
+  flow:
+    - define_scrape_config
+    - define_recording_rules
+    - define_alert_rules
+    - define_dashboard_outline
+    - define_runbook_links
+  artifacts:
+    - path: monitoring/servicemonitor.yaml
+      purpose: ServiceMonitor 或 scrape 配置。
+    - path: monitoring/alerts.yaml
+      purpose: PrometheusRule 告警规则。
+    - path: monitoring/dashboard.json
+      purpose: Grafana dashboard 草案。
+  generation_rules:
+    - 告警规则必须包含 severity 和 summary。
+    - SLO 告警必须显式说明窗口和阈值。
+    - 不得硬编码告警 webhook token。
+  acceptance_rules:
+    alert_fields:
+      severity: high
+      rule: 告警必须包含 labels 和 annotations。

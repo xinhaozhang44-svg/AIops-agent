@@ -1,0 +1,76 @@
+id: release/application
+route: application_release
+title: 应用构建与发布方案
+loop: artifact_repair_loop
+
+params:
+  required:
+    - app.project_name
+    - app.runtime_type
+    - app.git_url
+    - app.build_command
+  optional:
+    - app.branch
+    - app.artifact_path
+    - app.jar_path
+    - app.war_path
+    - app.node_build_dir
+    - app.package_manager
+    - app.deploy_path
+    - app.health_check_url
+    - app.container_port
+    - app.health_check_path
+    - linux.host
+    - linux.ssh_credentials_id
+    - linux.service_name
+    - tomcat.home
+    - tomcat.service_name
+    - tomcat.webapps_dir
+    - tomcat.context_path
+    - nginx.static_root
+    - nginx.config_path
+    - k8s.namespace
+    - k8s.manifest_path
+    - harbor.registry
+    - harbor.project
+    - harbor.credentials_id
+
+llm_domain:
+  description: 覆盖 Spring Boot Jar 到 Linux、Java War 到 Tomcat、Python 后端到 Kubernetes、Node.js 前端到 Nginx 的构建发布方案。
+  default_recipe: application_release_runbook
+  flow:
+    - classify_runtime_type
+    - checkout_source
+    - build_artifact
+    - pre_release_dry_run
+    - transfer_or_render_artifacts
+    - deploy_by_target
+    - health_check
+    - rollback_on_failure
+  artifacts:
+    - path: scripts/build.sh
+      purpose: 根据 runtime_type 生成构建脚本。
+    - path: scripts/deploy.sh
+      purpose: 根据发布目标生成部署脚本。
+    - path: scripts/health-check.sh
+      purpose: 发布后健康检查脚本。
+    - path: scripts/rollback.sh
+      purpose: 发布失败回滚脚本。
+  generation_rules:
+    - 所有 shell 脚本必须 set -euo pipefail。
+    - dry-run 阶段不得替换线上文件、重启服务或 apply 集群。
+    - Jar 发布必须包含备份旧 Jar、替换新 Jar、systemd restart、健康检查和失败回滚。
+    - War 发布必须包含 Tomcat 停止、备份旧 War/目录、部署 War、启动、健康检查和失败回滚。
+    - Node.js 前端发布必须包含构建产物同步到 nginx.static_root、nginx -t、reload 和回滚。
+    - Python Kubernetes 发布必须包含镜像构建、manifest dry-run、rollout status 和回滚。
+    - SSH、Harbor、Kubernetes 敏感信息只能通过 credentialsId 或环境变量引用。
+  acceptance_rules:
+    dry_run_safe:
+      severity: high
+      rule: dry-run 不得执行真实发布动作。
+    rollback:
+      severity: high
+      rule: 每种发布形态都必须包含回滚入口。
+    health_check:
+      severity: high
+      rule: 发布后必须执行健康检查。

@@ -1,0 +1,59 @@
+log.source_paths:
+  short_name: log_source_paths
+  description: 日志源路径列表。
+  question: 日志源路径是什么？
+  example: /var/log/nginx/*.log,/var/log/app/*.log
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [log_source_paths, source_logs]
+
+log.retention_days:
+  short_name: log_retention_days
+  description: 日志保留天数。
+  question: 日志保留多少天？
+  example: 30
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [retention_days]
+
+log.rotate_frequency:
+  short_name: log_rotate_frequency
+  description: 日志轮转频率。
+  question: 日志轮转频率是什么？
+  example: daily
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [rotate_frequency]
+
+log.output_path:
+  short_name: log_output_path
+  description: 日志采集、归档或报告输出路径。
+  question: 日志输出路径是什么？
+  example: /var/log/archive
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [log_archive_path]
+
+log.alert_keywords:
+  short_name: log_alert_keywords
+  description: 日志告警关键字列表。
+  question: 需要检测哪些日志关键字？
+  example: ERROR,FATAL,timeout
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [alert_keywords]

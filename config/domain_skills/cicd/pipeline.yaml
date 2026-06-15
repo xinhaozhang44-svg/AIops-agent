@@ -1,0 +1,488 @@
+id: cicd/pipeline
+route: cicd
+description: Enterprise CI/CD pipeline domain skill map.  #声明是什么
+
+aliases:                  #这里好像就不需要了
+  - ci
+  - cd
+  - cicd
+  - jenkins
+  - gitlab
+  - pipeline
+  - deploy
+  - release
+  - kubernetes
+  - k8s
+  - harbor
+  - nexus
+  - sonarqube
+
+default_policy:        #需要
+  execution_strategy: script_generate_recipe_first
+  execution_safety: dry_run_artifacts_only
+  credential_policy: never_inline_secrets
+  deployment_policy: require_explicit_apply
+  image_tag_policy: prefer_user_version_or_git_sha
+  rollback_policy: include_when_deploying_to_k8s
+  observability_policy: include_basic_metrics_and_rollout_checks
+
+enterprise_flow:       #需要，这部分用户也需要嘛？或者说通过request就行
+  description: Canonical enterprise CI/CD flow used to constrain CICD planning.
+  stages:
+    - prepare_context
+    - checkout_source
+    - validate_inputs
+    - restore_dependencies
+    - run_unit_tests
+    - build_application
+    - code_quality_scan
+    - quality_gate
+    - package_artifact
+    - publish_artifact_to_nexus
+    - validate_image_tag
+    - build_image
+    - image_scan
+    - push_image_to_harbor
+    - render_deploy_manifests
+    - deploy_dry_run
+    - show_deploy_diff
+    - manual_apply_gate
+    - apply_deployment
+    - pull_image_from_registry
+    - verify_rollout
+    - health_check
+    - observability_check
+    - rollback_on_failure
+    - release_audit
+    - notify_result
+  required_for_k8s_release:
+    - prepare_context
+    - checkout_source
+    - validate_inputs
+    - run_unit_tests
+    - build_application
+    - validate_image_tag
+    - build_image
+    - push_image_to_harbor
+    - render_deploy_manifests
+    - deploy_dry_run
+    - show_deploy_diff
+    - manual_apply_gate
+    - apply_deployment
+    - verify_rollout
+    - health_check
+    - observability_check
+    - rollback_on_failure
+    - release_audit
+  optional_enterprise_gates:
+    - code_quality_scan
+    - quality_gate
+    - package_artifact
+    - publish_artifact_to_nexus
+    - image_scan
+    - notify_result
+
+artifact_contract:
+  k8s_release_recommended_files:           #生成产物
+    - Jenkinsfile
+    - Dockerfile
+    - k8s/deployment.yaml
+    - k8s/service.yaml
+    - scripts/validate-image-tag.sh
+    - scripts/deploy-dry-run.sh
+    - scripts/deploy-apply.sh
+    - scripts/verify-rollout.sh
+    - scripts/rollback.sh
+    - README.md
+  responsibilities:
+    Jenkinsfile:
+      - orchestrate checkout, tests, build, image push, dry-run, approval, apply, verify, rollback
+      - keep deploy actions gated by explicit apply controls
+    Dockerfile:
+      - define repeatable runtime image build for the application
+    k8s/deployment.yaml:
+      - define deployment, probes, resource requests/limits, rolling update strategy, image reference, metrics annotations
+    k8s/service.yaml:
+      - define stable service exposure for the workload
+    scripts/validate-image-tag.sh:
+      - enforce image tag policy before image build or push
+    scripts/deploy-dry-run.sh:
+      - run manifest validation, kubectl server-side dry-run, and diff without mutating the cluster
+    scripts/deploy-apply.sh:
+      - apply manifests only after an explicit approval or APPLY_CHANGES=true gate
+    scripts/verify-rollout.sh:
+      - verify rollout status, pods, service, health endpoint, and metrics endpoint where applicable
+    scripts/rollback.sh:
+      - rollback the deployment and verify the recovered rollout status
+    README.md:
+      - explain each artifact, required manual confirmations, dry-run/apply difference, rollback steps, and unresolved enterprise gate assumptions
+
+acceptance_rules:          #验收规则
+  dry_run_boundary:
+    severity: high
+    rule: Dry-run artifacts must not perform unconditional kubectl apply, kubectl set image, helm upgrade, or other mutating deploy commands.
+    required_evidence:
+      - dry-run commands use kubectl apply --dry-run=server, kubectl diff, helm template, helm lint, or equivalent non-mutating checks
+      - Jenkins real apply stages require both APPLY_CHANGES=true and Jenkins input approval; non-Jenkins apply-only scripts must be explicitly manual and absent from dry-run paths
+      - README and executable files describe the same dry-run/apply boundary
+  image_tag_validation:
+    severity: high
+    rule: Image tags must be validated before build or push; latest must not be the only production release tag.
+    required_evidence:
+      - validate-image-tag script or Jenkins stage
+      - Jenkinsfile calls the validation before docker build and docker push
+  quality_gate:
+    severity: medium
+    rule: Unit tests are required; SonarQube or equivalent quality gate should be implemented when requested or documented as a manual prerequisite when not configured.
+    required_evidence:
+      - unit test stage
+      - explicit SonarQube/quality gate stage or README section explaining required external configuration
+  artifact_repository:
+    severity: medium
+    rule: Nexus is used for package artifacts when requested; Harbor is used for container images.
+    required_evidence:
+      - artifact package/upload stage when Nexus is selected
+      - image push stage to Harbor when container release is selected
+  rollback:
+    severity: high
+    rule: Kubernetes releases must include rollback commands and post-rollback verification.
+    required_evidence:
+      - rollback script or Jenkins catch/failure path
+      - rollout status check after rollback
+  observability:
+    severity: medium
+    rule: Kubernetes deployment artifacts should include basic probes, resource limits, metrics path, and rollout verification.
+    required_evidence:
+      - readiness/liveness probes
+      - resource requests and limits
+      - Prometheus scrape annotations or documented metrics path
+      - rollout verification command
+
+param_contract:                 #参数命名规范需要考虑嘛？
+  naming_policy:
+    - required_params 必须优先使用 capability_map.params、project_profiles 和 environment_list 中已经存在的参数名
+    - 已存在 branch 时必须使用 branch，不能创建 git_branch
+    - 已存在 git_url 时必须使用 git_url，不能创建 git_repo_url
+    - 已存在 namespace 时必须使用 namespace，不能创建 k8s_namespace
+    - 已存在 image_name 时必须使用 image_name，不能创建 docker_image_name
+    - 已存在 base_image 时必须使用 base_image，不能创建 build_base_image
+  canonical_names:
+    git_credentials_id: gitlab_credentials_id
+    registry_url: harbor_url
+    registry_project: harbor_project
+    registry_credentials_id: harbor_credentials_id
+    ci_tool: ci_platform
+    code_quality_tool: sonarqube
+    artifact_repository_url: nexus_url
+  persistable_allowlist:            #参数持久化，这部分就不该给llm看
+    - git_url
+    - git_project_path
+    - branch
+    - build_method
+    - jdk_version
+    - maven_version
+    - pom_path
+    - dockerfile
+    - harbor_url
+    - harbor_registry
+    - harbor_project
+    - image_name
+    - image_tag
+    - namespace
+    - deployment_name
+    - service_type
+    - container_port
+    - replicas
+    - health_check_path
+    - metrics_path
+    - cpu_request
+    - memory_request
+    - cpu_limit
+    - memory_limit
+    - gitlab_credentials_id
+    - harbor_credentials_id
+    - sonarqube_url
+    - sonarqube_project_key
+    - nexus_url
+    - nexus_repository
+    - nexus_credentials_id
+
+operations:
+  pipeline_generate:
+    label: Generate CI/CD pipeline artifacts.
+  pipeline_fix:
+    label: Diagnose or repair pipeline errors.
+  credentials_setup:
+    label: Configure credential usage.
+  webhook_config:
+    label: Configure source control webhooks.
+  release_dry_run:
+    label: Generate dry-run release and deployment validation artifacts.
+  release_apply:
+    label: Generate explicitly gated real deployment artifacts.
+
+capability_map:            #能力地图
+  gitlab:
+    label: GitLab
+    capabilities:
+      project_config:
+        label: Project configuration
+        params: [project_name, git_url, git_project_path]
+      branch_management:
+        label: Branch, commit, and release reference management
+        params: [branch, commit_sha, release_tag]
+      webhook_config:
+        label: Webhook configuration
+        params: [gitlab_url, webhook_url, webhook_secret]
+      runner_config:
+        label: Runner configuration
+        params: [runner_tag, runner_executor]
+      git_credentials:
+        label: Git credential configuration
+        params: [gitlab_credentials_id]
+
+  jenkins:
+    label: Jenkins
+    capabilities:
+      jenkinsfile_generation:
+        label: Jenkinsfile generation
+        params: [jenkins_agent, gitlab_credentials_id]
+        artifacts: [Jenkinsfile]
+      pipeline_parameters:
+        label: Parameterized pipeline
+        params: [pipeline_params, apply_changes]
+      manual_approval:
+        label: Manual apply approval gate
+        params: [apply_changes, approval_message]
+      credentials_management:
+        label: Credential management
+        params: [gitlab_credentials_id, harbor_credentials_id, nexus_credentials_id]
+      plugin_dependency_check:
+        label: Plugin dependency check
+        params: [required_plugins]
+      build_environment_check:
+        label: Build environment check
+        params: [jdk_version, maven_version]
+      pipeline_error_repair:
+        label: Pipeline error repair
+        params: [pipeline_error_log]
+
+  build_tools:                  #支持多语言构建
+    label: Build tools
+    capabilities:
+      maven_build:
+        label: Maven build
+        params: [build_method, pom_path, maven_goal, jdk_version, maven_version]
+      gradle_build:
+        label: Gradle build
+        params: [build_method, gradle_task, jdk_version]
+      npm_yarn_build:
+        label: npm/yarn build
+        params: [build_method, node_version, package_manager, build_script]
+      python_package:
+        label: Python package
+        params: [build_method, python_version, package_command]
+      go_build:
+        label: Go build
+        params: [build_method, go_version, go_build_command]
+      dockerfile_generation:
+        label: Dockerfile generation
+        params: [base_image, dockerfile, container_port]
+        artifacts: [Dockerfile]
+
+  quality:
+    label: Quality gates
+    capabilities:
+      unit_test:
+        label: Unit tests
+        params: [test_command]
+      sonarqube_scan:
+        label: SonarQube scan
+        params: [sonarqube_url, sonarqube_project_key]
+      quality_gate:
+        label: Quality gate
+        params: [quality_gate_policy]
+      security_scan:
+        label: Security scan
+        params: [security_scan_tool]
+
+  artifact_management:
+    label: Artifact management
+    capabilities:
+      nexus_upload:
+        label: Nexus artifact upload
+        params: [nexus_url, nexus_repository, nexus_credentials_id]
+      harbor_push:
+        label: Harbor image push
+        params: [harbor_url, harbor_registry, harbor_project, image_name, image_tag, harbor_credentials_id]
+      image_tag_policy:
+        label: Image tag policy
+        params: [image_tag]
+        artifacts: [scripts/validate-image-tag.sh]
+      image_vulnerability_scan:
+        label: Image vulnerability scan
+        params: [image_scan_tool]
+      artifact_cleanup:
+        label: Artifact cleanup
+        params: [artifact_retention_days]
+
+  deploy:
+    label: Deployment
+    capabilities:
+      kubernetes_deploy:
+        label: Kubernetes manifest deployment
+        params: [namespace, deployment_name, service_type, container_port, replicas]
+        artifacts: [k8s/deployment.yaml, k8s/service.yaml]
+      k8s_dry_run:
+        label: Kubernetes dry-run validation and diff
+        params: [namespace]
+        artifacts: [scripts/deploy-dry-run.sh]
+      manual_apply_gate:
+        label: Explicit apply gate
+        params: [apply_changes]
+      rollout_status:
+        label: Kubernetes rollout verification
+        params: [namespace, deployment_name]
+        artifacts: [scripts/verify-rollout.sh]
+      rollback:
+        label: Rollback plan
+        params: [namespace, deployment_name]
+        artifacts: [scripts/rollback.sh]
+      observability_probe:
+        label: Basic probes and metrics validation
+        params: [health_check_path, metrics_path]
+
+artifact_recipes:
+  jenkins_maven_harbor:                     #GitLab + Jenkins + Maven + Docker + Harbor
+    capabilities:
+      - gitlab.project_config
+      - jenkins.jenkinsfile_generation
+      - build_tools.maven_build
+      - build_tools.dockerfile_generation
+      - quality.unit_test
+      - artifact_management.image_tag_policy
+      - artifact_management.harbor_push
+    flow:
+      - prepare_context
+      - checkout_source
+      - validate_inputs
+      - run_unit_tests
+      - build_application
+      - validate_image_tag
+      - build_image
+      - push_image_to_harbor
+      - release_audit
+    files:
+      - Jenkinsfile
+      - Dockerfile
+      - scripts/validate-image-tag.sh
+      - README.md
+
+  jenkins_maven_harbor_k8s:
+    capabilities:
+      - gitlab.project_config
+      - jenkins.jenkinsfile_generation
+      - jenkins.pipeline_parameters
+      - jenkins.manual_approval
+      - build_tools.maven_build
+      - build_tools.dockerfile_generation
+      - quality.unit_test
+      - artifact_management.image_tag_policy
+      - artifact_management.harbor_push
+      - deploy.kubernetes_deploy
+      - deploy.k8s_dry_run
+      - deploy.manual_apply_gate
+      - deploy.rollout_status
+      - deploy.rollback
+      - deploy.observability_probe
+    flow:
+      - prepare_context
+      - checkout_source
+      - validate_inputs
+      - run_unit_tests
+      - build_application
+      - validate_image_tag
+      - build_image
+      - push_image_to_harbor
+      - render_deploy_manifests
+      - deploy_dry_run
+      - show_deploy_diff
+      - manual_apply_gate
+      - apply_deployment
+      - pull_image_from_registry
+      - verify_rollout
+      - health_check
+      - observability_check
+      - rollback_on_failure
+      - release_audit
+    files:
+      - Jenkinsfile
+      - Dockerfile
+      - k8s/deployment.yaml
+      - k8s/service.yaml
+      - scripts/validate-image-tag.sh
+      - scripts/deploy-dry-run.sh
+      - scripts/deploy-apply.sh
+      - scripts/verify-rollout.sh
+      - scripts/rollback.sh
+      - README.md
+
+  jenkins_maven_sonarqube_nexus_harbor_k8s:
+    capabilities:
+      - gitlab.project_config
+      - jenkins.jenkinsfile_generation
+      - jenkins.pipeline_parameters
+      - jenkins.manual_approval
+      - build_tools.maven_build
+      - build_tools.dockerfile_generation
+      - quality.unit_test
+      - quality.sonarqube_scan
+      - quality.quality_gate
+      - artifact_management.nexus_upload
+      - artifact_management.image_tag_policy
+      - artifact_management.harbor_push
+      - artifact_management.image_vulnerability_scan
+      - deploy.kubernetes_deploy
+      - deploy.k8s_dry_run
+      - deploy.manual_apply_gate
+      - deploy.rollout_status
+      - deploy.rollback
+      - deploy.observability_probe
+    flow:
+      - prepare_context
+      - checkout_source
+      - validate_inputs
+      - restore_dependencies
+      - run_unit_tests
+      - build_application
+      - code_quality_scan
+      - quality_gate
+      - package_artifact
+      - publish_artifact_to_nexus
+      - validate_image_tag
+      - build_image
+      - image_scan
+      - push_image_to_harbor
+      - render_deploy_manifests
+      - deploy_dry_run
+      - show_deploy_diff
+      - manual_apply_gate
+      - apply_deployment
+      - pull_image_from_registry
+      - verify_rollout
+      - health_check
+      - observability_check
+      - rollback_on_failure
+      - release_audit
+      - notify_result
+    files:
+      - Jenkinsfile
+      - Dockerfile
+      - k8s/deployment.yaml
+      - k8s/service.yaml
+      - scripts/validate-image-tag.sh
+      - scripts/deploy-dry-run.sh
+      - scripts/deploy-apply.sh
+      - scripts/verify-rollout.sh
+      - scripts/rollback.sh
+      - README.md

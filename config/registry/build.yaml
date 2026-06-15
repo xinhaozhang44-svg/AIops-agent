@@ -1,0 +1,48 @@
+build.maven_version:
+  short_name: maven_version
+  description: Maven 版本。
+  question: Maven 版本是什么？
+  example: 3.9.6
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: []
+
+build.jdk_version:
+  short_name: jdk_version
+  description: JDK 版本。
+  question: JDK 版本是什么？
+  example: 17.0.17
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: []
+
+build.base_image:
+  short_name: base_image
+  description: Dockerfile 使用的基础镜像。
+  question: Dockerfile 使用哪个基础镜像？
+  example: eclipse-temurin:17-jre
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [build_base_image]
+
+build.ci_platform:
+  short_name: ci_platform
+  description: CI 平台名称。
+  question: CI 平台是什么？
+  example: jenkins
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [ci_tool]
+

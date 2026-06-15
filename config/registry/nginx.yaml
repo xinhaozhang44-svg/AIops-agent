@@ -1,0 +1,143 @@
+nginx.server_name:
+  short_name: nginx_server_name
+  description: Nginx server_name 或业务域名。
+  question: Nginx 要服务哪个域名？
+  example: api.example.com
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [server_name, domain_name, nginx_domain]
+
+nginx.listen_port:
+  short_name: nginx_listen_port
+  description: Nginx 监听端口。
+  question: Nginx 监听端口是多少？
+  example: 80
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [listen_port, nginx_port]
+
+nginx.upstream_name:
+  short_name: nginx_upstream_name
+  description: Nginx upstream 名称。
+  question: upstream 名称是什么？
+  example: payment_service_upstream
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [upstream_name]
+
+nginx.upstream_servers:
+  short_name: nginx_upstream_servers
+  description: Nginx upstream 后端地址列表。
+  question: 后端 upstream server 列表是什么？
+  example: 10.0.1.10:8080,10.0.1.11:8080
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [upstream_servers, backend_servers]
+
+nginx.location_path:
+  short_name: nginx_location_path
+  description: Nginx location 匹配路径。
+  question: location 路径是什么？
+  example: /
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [location_path]
+
+nginx.proxy_read_timeout:
+  short_name: nginx_proxy_read_timeout
+  description: Nginx proxy_read_timeout 配置。
+  question: proxy_read_timeout 设置多少？
+  example: 60s
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [proxy_read_timeout]
+
+nginx.client_max_body_size:
+  short_name: nginx_client_max_body_size
+  description: Nginx client_max_body_size 配置。
+  question: client_max_body_size 设置多少？
+  example: 20m
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [client_max_body_size]
+
+nginx.config_path:
+  short_name: nginx_config_path
+  description: Nginx 站点配置文件路径。
+  question: Nginx 配置文件路径是什么？
+  example: /etc/nginx/conf.d/payment-service.conf
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [nginx_conf_path]
+
+nginx.enable_https:
+  short_name: nginx_enable_https
+  description: 是否启用 HTTPS server 配置。
+  question: 是否启用 HTTPS？
+  example: true
+  type: bool
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [enable_https]
+
+nginx.static_root:
+  short_name: nginx_static_root
+  description: Nginx 静态站点根目录。
+  question: 静态站点根目录是什么？
+  example: /usr/share/nginx/html/payment-web
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [nginx_web_root]
+
+nginx.access_log_path:
+  short_name: nginx_access_log_path
+  description: Nginx access log 路径。
+  question: Nginx access log 路径是什么？
+  example: /var/log/nginx/payment-access.log
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [nginx_access_log]
+
+nginx.error_log_path:
+  short_name: nginx_error_log_path
+  description: Nginx error log 路径。
+  question: Nginx error log 路径是什么？
+  example: /var/log/nginx/payment-error.log
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [nginx_error_log]

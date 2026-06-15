@@ -1,0 +1,59 @@
+tomcat.home:
+  short_name: tomcat_home
+  description: Tomcat 安装目录。
+  question: Tomcat 安装目录是什么？
+  example: /opt/tomcat
+  type: path
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [tomcat_base]
+
+tomcat.service_name:
+  short_name: tomcat_service_name
+  description: Tomcat systemd 服务名称。
+  question: Tomcat 服务名称是什么？
+  example: tomcat
+  type: string
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [tomcat_systemd_service]
+
+tomcat.webapps_dir:
+  short_name: tomcat_webapps_dir
+  description: Tomcat webapps 目录。
+  question: Tomcat webapps 目录是什么？
+  example: /opt/tomcat/webapps
+  type: path
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [tomcat_apps_dir]
+
+tomcat.context_path:
+  short_name: tomcat_context_path
+  description: War 包部署 context path。
+  question: Tomcat context path 是什么？
+  example: /payment
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [war_context_path]
+
+tomcat.port:
+  short_name: tomcat_port
+  description: Tomcat HTTP 端口。
+  question: Tomcat HTTP 端口是多少？
+  example: 8080
+  type: int
+  project_level: false
+  writable: true
+  write_back_target: env
+  sensitive: false
+  aliases: [tomcat_http_port]

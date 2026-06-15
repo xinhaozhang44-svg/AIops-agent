@@ -1,0 +1,121 @@
+database.engine:
+  short_name: database_engine
+  description: 数据库类型。
+  question: 数据库类型是什么？
+  example: mysql
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [db_engine]
+
+database.mysql_host:
+  short_name: mysql_host
+  description: MySQL 主机地址。
+  question: MySQL 主机地址是什么？
+  example: mysql-primary.example.com
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [db_host, mysql_primary_host]
+
+database.mysql_port:
+  short_name: mysql_port
+  description: MySQL 端口。
+  question: MySQL 端口是多少？
+  example: 3306
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [db_port]
+
+database.mysql_database:
+  short_name: mysql_database
+  description: MySQL 数据库名。
+  question: MySQL 数据库名是什么？
+  example: payment
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [db_name]
+
+database.mysql_credentials_id:
+  short_name: mysql_credentials_id
+  description: MySQL 访问凭据 ID。
+  question: MySQL credentialsId 是什么？
+  example: mysql-payment-prod
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [db_credentials_id]
+
+database.mysql_replica_hosts:
+  short_name: mysql_replica_hosts
+  description: MySQL 从库地址列表。
+  question: MySQL 从库地址列表是什么？
+  example: mysql-replica-1.example.com,mysql-replica-2.example.com
+  type: list
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [mysql_replicas]
+
+database.slow_query_threshold_seconds:
+  short_name: slow_query_threshold_seconds
+  description: 慢查询阈值秒数。
+  question: 慢查询阈值是多少秒？
+  example: 2
+  type: int
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [slow_query_threshold]
+
+database.mysql_replication_credentials_id:
+  short_name: mysql_replication_credentials_id
+  description: MySQL 主从复制账号凭据 ID。
+  question: MySQL 主从复制账号 credentialsId 是什么？
+  example: mysql-repl-payment-prod
+  type: string
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: true
+  secret_mode: ref_only
+  aliases: [mysql_repl_credentials_id]
+
+database.mysql_backup_path:
+  short_name: mysql_backup_path
+  description: MySQL 备份文件输出路径。
+  question: MySQL 备份输出路径是什么？
+  example: /backup/mysql/payment
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [mysql_dump_path]
+
+database.mysql_restore_file:
+  short_name: mysql_restore_file
+  description: MySQL 恢复使用的备份文件。
+  question: MySQL 恢复文件是什么？
+  example: /backup/mysql/payment/payment-20260608.sql.gz
+  type: path
+  project_level: true
+  writable: true
+  write_back_target: project
+  sensitive: false
+  aliases: [mysql_restore_sql]
